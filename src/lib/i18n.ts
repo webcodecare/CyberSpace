@@ -93,8 +93,6 @@ const en: Dict = {
     heroText:
       "We deliver reliable IT products, solutions and services to help businesses grow and stay secure.",
     exploreProducts: "Explore Products",
-    categoriesTitle: "Comprehensive IT Solutions",
-    categoriesSubtitle: "The smart choice for enterprise IT",
     aboutTitle: "Reliable Technology Stronger Businesses",
     aboutText:
       "Cyberspace is a leading IT distributor in Azerbaijan, providing a comprehensive range of products and solutions from world-class manufacturers.",
@@ -196,7 +194,11 @@ const en: Dict = {
     interval: "Interval: every 15 minutes (mock)",
   },
   footer: {
-    about: "Leading IT distributor in Azerbaijan.",
+    about:
+      "Since 1998, Cyberspace has supplied IT equipment and built integrated engineering systems in Azerbaijan: IT infrastructure, automation, low-voltage and fire protection, delivered as one reliable project.",
+    phone: "Phone",
+    email: "Email",
+    getDirections: "Get directions",
     quick: "Quick links",
     contact: "Contact",
     rights: "All rights reserved.",
@@ -430,8 +432,6 @@ const az: Dict = {
     heroText:
       "Biznesin böyüməsi və təhlükəsiz qalması üçün etibarlı İT məhsulları, həllər və xidmətlər təqdim edirik.",
     exploreProducts: "Məhsullara bax",
-    categoriesTitle: "Kompleks İT Həlləri",
-    categoriesSubtitle: "Korporativ IT üçün ağıllı seçim",
     aboutTitle: "Etibarlı texnologiya, güclü biznes",
     aboutText:
       "Cyberspace Azərbaycanın aparıcı İT distribyutorudur və dünya səviyyəli istehsalçıların məhsul və həllərini təklif edir.",
@@ -532,7 +532,11 @@ const az: Dict = {
     interval: "İnterval: hər 15 dəqiqə (mock)",
   },
   footer: {
-    about: "Azərbaycanın aparıcı İT distribyutoru.",
+    about:
+      "1998-ci ildən Cyberspace Azərbaycanda İT avadanlıqları təchiz edir və inteqrasiya olunmuş mühəndislik sistemləri qurur: İT infrastrukturu, avtomatlaşdırma, zəif axın və yanğın təhlükəsizliyi vahid etibarlı layihə kimi təqdim olunur.",
+    phone: "Telefon",
+    email: "E-poçt",
+    getDirections: "Yol tarifi al",
     quick: "Sürətli keçidlər",
     contact: "Əlaqə",
     rights: "Bütün hüquqlar qorunur.",
@@ -766,8 +770,6 @@ const ru: Dict = {
     heroText:
       "Мы поставляем надёжные ИТ-продукты, решения и услуги, чтобы бизнес рос и оставался защищённым.",
     exploreProducts: "Смотреть продукты",
-    categoriesTitle: "Комплексные IT-решения",
-    categoriesSubtitle: "Лучший выбор для корпоративного IT",
     aboutTitle: "Надёжные технологии, сильный бизнес",
     aboutText:
       "Cyberspace — ведущий ИТ-дистрибьютор в Азербайджане, предлагающий широкий спектр продуктов и решений от мировых производителей.",
@@ -869,7 +871,11 @@ const ru: Dict = {
     interval: "Интервал: каждые 15 минут (mock)",
   },
   footer: {
-    about: "Ведущий ИТ-дистрибьютор в Азербайджане.",
+    about:
+      "С 1998 года Cyberspace поставляет ИТ-оборудование и создаёт интегрированные инженерные системы в Азербайджане: ИТ-инфраструктура, автоматизация, слаботочные системы и пожарная безопасность в рамках единого надёжного проекта.",
+    phone: "Телефон",
+    email: "Эл. почта",
+    getDirections: "Проложить маршрут",
     quick: "Быстрые ссылки",
     contact: "Контакты",
     rights: "Все права защищены.",

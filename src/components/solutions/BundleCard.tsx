@@ -87,7 +87,11 @@ export default function BundleCard({ bundle, lang }: { bundle: SolutionBundle; l
           className="solx-btn solx-btn--ghost"
           onClick={() =>
             dispatch(
-              openBundleInquiry({ id: bundle.id, title: b.title, message: L.orderMessage(b.title) }),
+              openBundleInquiry({
+                id: bundle.id,
+                title: b.title,
+                message: L.orderMessage(b.title),
+              }),
             )
           }
         >

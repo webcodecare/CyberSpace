@@ -270,7 +270,17 @@ export default async function InfoPage({
                   <h3 className="contact-card__label">{c.label[L]}</h3>
                   {(c.lines?.[L] ?? addressLines).map((line) => (
                     <p key={line} className="contact-card__line">
-                      {line}
+                      {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(line) ? (
+                        <a href={`mailto:${line}`} className="contact-card__link">
+                          {line}
+                        </a>
+                      ) : /^\+\d[\d\s]+$/.test(line) ? (
+                        <a href={`tel:${line.replace(/\s/g, "")}`} className="contact-card__link">
+                          {line}
+                        </a>
+                      ) : (
+                        line
+                      )}
                     </p>
                   ))}
                 </FadeUp>

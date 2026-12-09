@@ -14,7 +14,6 @@ import { useGetCategoriesQuery } from "@/redux/fetchers/category/categoryApi";
 import ProductCard from "./ProductCard";
 import { ProductGridSkeleton } from "./ProductCardSkeleton";
 import { FadeUp } from "./Motion";
-import CategoryNav from "./shop/CategoryNav";
 import CategoryFilterTree from "./shop/CategoryFilterTree";
 import { buildTree, findNode, localizedName, type CategoryNode } from "@/lib/categoryTree";
 
@@ -323,16 +322,6 @@ export default function ShopClient() {
           </button>
         </form>
       </div>
-
-      <CategoryNav
-        tree={tree}
-        selected={selectedCats}
-        onSelect={(slug) => update({ category: slug ? [slug] : null })}
-        lang={lang}
-        allLabel={t.common.all}
-        title={t.shop.categories}
-        counts={subtreeCounts}
-      />
 
       <div className="container shop__layout">
         {filtersOpen && (
