@@ -33,6 +33,8 @@ export default function SectionAccordion({
         const isOpen = open.has(s.id);
         const x = sectionText(s, lang);
         const panelId = `solx-section-${s.id}`;
+        // An uploaded image (URL) goes big on the right of the body; presets stay as the bar icon.
+        const photo = s.icon && /^(https?:)?\/\//.test(s.icon) ? s.icon : null;
         return (
           <section key={s.id} className={`solx-section-card${isOpen ? " is-open" : ""}`}>
             <button
@@ -44,7 +46,7 @@ export default function SectionAccordion({
               onClick={() => toggle(s.id)}
             >
               <span className="solx-section-card__icon">
-                <SolutionIcon icon={s.icon} size={20} />
+                <SolutionIcon icon={photo ? null : s.icon} size={20} />
               </span>
               <span className="solx-section-card__text">
                 <span className="solx-section-card__title">
@@ -58,12 +60,21 @@ export default function SectionAccordion({
               </span>
             </button>
             {isOpen && (
-              <div id={panelId} className="solx-section-card__body">
+              <div
+                id={panelId}
+                className={`solx-section-card__body${photo ? " solx-section-card__body--media" : ""}`}
+              >
                 <div className="solx-bundles">
                   {s.bundles.map((b) => (
                     <BundleCard key={b.id} bundle={b} lang={lang} />
                   ))}
                 </div>
+                {photo && (
+                  <div className="solx-section-card__photo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo} alt={x.title} loading="lazy" />
+                  </div>
+                )}
               </div>
             )}
           </section>

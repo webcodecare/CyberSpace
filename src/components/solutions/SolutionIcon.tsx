@@ -92,7 +92,15 @@ export default function SolutionIcon({
 }) {
   if (icon && /^(https?:)?\/\//.test(icon)) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={icon} alt="" width={size} height={size} style={{ objectFit: "contain" }} />;
+    return (
+      <img
+        src={icon}
+        alt=""
+        width={size}
+        height={size}
+        style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }}
+      />
+    );
   }
   return svg(isIconKey(icon) ? PATHS[icon] : FALLBACK, size);
 }
