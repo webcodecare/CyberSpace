@@ -10,7 +10,8 @@ import type {
   SolutionCategoryDetail,
 } from "@/redux/fetchers/solution/solutionApi";
 import { FadeUp } from "@/components/Motion";
-import SectionAccordion from "@/components/solutions/SectionAccordion";
+import SectionZigzag from "@/components/solutions/SectionZigzag";
+import ShowcaseZigzag from "@/components/solutions/ShowcaseZigzag";
 import SolutionIcon from "@/components/solutions/SolutionIcon";
 import { accentStyle, categoryText } from "@/components/solutions/types";
 
@@ -88,10 +89,12 @@ export default async function SolutionCategoryPage({
           </div>
         </FadeUp>
 
-        {category.sections.length === 0 ? (
-          <p className="muted">{L.noBundles}</p>
+        <ShowcaseZigzag showcases={category.showcases ?? []} lang={lang} />
+
+        {category.sections.length > 0 ? (
+          <SectionZigzag sections={category.sections} lang={lang} />
         ) : (
-          <SectionAccordion sections={category.sections} lang={lang} />
+          !category.showcases?.length && <p className="muted">{L.noBundles}</p>
         )}
       </div>
     </section>

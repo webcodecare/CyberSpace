@@ -141,8 +141,27 @@ export interface SolutionCategory {
   productCount?: number;
 }
 
+export interface ShowcaseTranslation {
+  lang: SolutionLang;
+  /** Sanitized rich-text HTML. */
+  description: string;
+}
+
+/** Image + rich description block, shown as a zigzag row on a category page. */
+export interface SolutionShowcase {
+  id: number;
+  categoryId: number;
+  image: string;
+  isActive: boolean;
+  sortOrder: number;
+  translations: ShowcaseTranslation[];
+  /** Present on admin responses. */
+  category?: { id: number; translations: { lang: SolutionLang; name: string }[] };
+}
+
 export interface SolutionCategoryDetail extends SolutionCategory {
   sections: (SolutionSection & { bundles: SolutionBundle[] })[];
+  showcases?: SolutionShowcase[];
 }
 
 /* ── Inputs (translations are upserted per language; items/features replace the whole list) ── */
@@ -163,6 +182,21 @@ export interface SectionInput {
   isActive: boolean;
   sortOrder: number;
   translations: SectionTranslation[];
+}
+
+export interface ShowcaseInput {
+  categoryId: number;
+  image: string;
+  isActive: boolean;
+  sortOrder: number;
+  translations: ShowcaseTranslation[];
+}
+
+export interface ShowcaseListArgs {
+  categoryId?: number;
+  status?: "active" | "inactive" | "";
+  page?: number;
+  limit?: number;
 }
 
 export interface BundleInput {
@@ -286,6 +320,31 @@ export const solutionApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.solution],
     }),
 
+    /* Showcases */
+    getSolutionShowcases: b.query<Paged<SolutionShowcase>, ShowcaseListArgs | void>({
+      query: (a) => `${A}/showcases${qs(a ?? {})}`,
+      providesTags: [tagTypes.solution],
+      transformResponse: paged<SolutionShowcase>,
+    }),
+    createSolutionShowcase: b.mutation<SolutionShowcase, ShowcaseInput>({
+      query: (body) => ({ url: `${A}/showcases`, method: "POST", body }),
+      invalidatesTags: [tagTypes.solution],
+      transformResponse: (res: { data: SolutionShowcase }) => res.data,
+    }),
+    updateSolutionShowcase: b.mutation<SolutionShowcase, { id: number; body: Partial<ShowcaseInput> }>({
+      query: ({ id, body }) => ({ url: `${A}/showcases/${id}`, method: "PATCH", body }),
+      invalidatesTags: [tagTypes.solution],
+      transformResponse: (res: { data: SolutionShowcase }) => res.data,
+    }),
+    deleteSolutionShowcase: b.mutation<void, number>({
+      query: (id) => ({ url: `${A}/showcases/${id}`, method: "DELETE" }),
+      invalidatesTags: [tagTypes.solution],
+    }),
+    reorderSolutionShowcases: b.mutation<void, number[]>({
+      query: (ids) => ({ url: `${A}/showcases/reorder`, method: "PATCH", body: { ids } }),
+      invalidatesTags: [tagTypes.solution],
+    }),
+
     /* Bundles */
     getSolutionBundles: b.query<Paged<SolutionBundle>, BundleListArgs | void>({
       query: (a) => `${A}/bundles${qs(a ?? {})}`,
@@ -329,6 +388,11 @@ export const {
   useUpdateSolutionSectionMutation,
   useDeleteSolutionSectionMutation,
   useReorderSolutionSectionsMutation,
+  useGetSolutionShowcasesQuery,
+  useCreateSolutionShowcaseMutation,
+  useUpdateSolutionShowcaseMutation,
+  useDeleteSolutionShowcaseMutation,
+  useReorderSolutionShowcasesMutation,
   useGetSolutionBundlesQuery,
   useGetSolutionBundleQuery,
   useCreateSolutionBundleMutation,

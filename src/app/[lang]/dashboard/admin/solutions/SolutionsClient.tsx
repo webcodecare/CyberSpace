@@ -2,23 +2,26 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Layers, ListTree, Package, Plus } from "lucide-react";
+import { ImageIcon, Layers, ListTree, Package, Plus } from "lucide-react";
 import {
   useGetSolutionBundlesQuery,
   useGetSolutionCategoriesQuery,
   useGetSolutionSectionsQuery,
+  useGetSolutionShowcasesQuery,
 } from "@/redux/fetchers/solution/solutionApi";
 import { Button } from "@/components/ui/button";
 import CategoriesManager from "./CategoriesManager";
 import SectionsManager from "./SectionsManager";
 import BundlesManager from "./BundlesManager";
+import ShowcasesManager from "./ShowcasesManager";
 
-type Tab = "categories" | "sections" | "bundles";
+type Tab = "categories" | "sections" | "bundles" | "showcases";
 
 const NEW_LABEL: Record<Tab, string> = {
   categories: "New Category",
   sections: "New Section",
   bundles: "New Bundle",
+  showcases: "New Showcase",
 };
 
 export default function SolutionsClient({ lang }: { lang: string }) {
@@ -28,12 +31,13 @@ export default function SolutionsClient({ lang }: { lang: string }) {
   const { data: catData } = useGetSolutionCategoriesQuery({ limit: 1 });
   const { data: sectionData } = useGetSolutionSectionsQuery({ limit: 1 });
   const { data: bundleData } = useGetSolutionBundlesQuery({ limit: 1 });
+  const { data: showcaseData } = useGetSolutionShowcasesQuery({ limit: 1 });
 
-  // Each level needs its parent: sections need a category, bundles need a section.
+  // Each level needs its parent: sections and showcases need a category, bundles need a section.
   const blocked =
-    (tab === "sections" && (catData?.meta.total ?? 0) === 0) ||
+    ((tab === "sections" || tab === "showcases") && (catData?.meta.total ?? 0) === 0) ||
     (tab === "bundles" && (sectionData?.meta.total ?? 0) === 0);
-  const blockedHint = tab === "sections" ? "Create a category first" : "Create a section first";
+  const blockedHint = tab === "sections" || tab === "showcases" ? "Create a category first" : "Create a section first";
 
   return (
     <div className="pm">
@@ -46,7 +50,7 @@ export default function SolutionsClient({ lang }: { lang: string }) {
           </nav>
           <h1 className="pm-title">Solutions</h1>
           <p className="pm-sub">
-            Organise solution categories, their sections and the bundles inside them. Changes appear
+            Organise solution categories, their sections, the bundles inside them and image showcases. Changes appear
             on the website straight away.
           </p>
         </div>
@@ -68,6 +72,7 @@ export default function SolutionsClient({ lang }: { lang: string }) {
             ["categories", "Categories", Layers, catData?.meta.total],
             ["sections", "Sections", ListTree, sectionData?.meta.total],
             ["bundles", "Bundles", Package, bundleData?.meta.total],
+            ["showcases", "Showcases", ImageIcon, showcaseData?.meta.total],
           ] as const
         ).map(([key, label, Icon, count]) => (
           <button
@@ -88,6 +93,7 @@ export default function SolutionsClient({ lang }: { lang: string }) {
       {tab === "categories" && <CategoriesManager lang={lang} createRequest={createRequest} />}
       {tab === "sections" && <SectionsManager createRequest={createRequest} />}
       {tab === "bundles" && <BundlesManager createRequest={createRequest} />}
+      {tab === "showcases" && <ShowcasesManager createRequest={createRequest} />}
     </div>
   );
 }
