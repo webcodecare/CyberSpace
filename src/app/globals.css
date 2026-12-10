@@ -172,15 +172,6 @@ textarea {
     transform: rotate(360deg);
   }
 }
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-14px);
-  }
-}
 @keyframes pulse-led {
   0%,
   100% {
@@ -742,31 +733,6 @@ textarea {
   color: var(--blue-bright);
 }
 
-/* ── Hero ────────────────────────────────────────────────────── */
-.hero {
-  background:
-    radial-gradient(ellipse 90% 70% at 78% 35%, rgba(47, 107, 255, 0.32) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 45% at 15% 75%, rgba(14, 42, 92, 0.8) 0%, transparent 60%),
-    linear-gradient(140deg, var(--navy-3) 0%, var(--navy-2) 52%, var(--navy) 100%);
-  color: #fff;
-  overflow: clip;
-  position: relative;
-}
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(47, 107, 255, 0.13) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-.hero__inner {
-  display: grid;
-  gap: 44px;
-  align-items: center;
-  padding-block: 76px;
-  position: relative;
-}
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.18em;
@@ -786,40 +752,6 @@ textarea {
   background: var(--blue-mid);
   border-radius: 2px;
 }
-.hero h1 {
-  font-size: clamp(2.2rem, 5.5vw, 3.7rem);
-  max-width: 15ch;
-  background: linear-gradient(140deg, #ffffff 20%, #b8cfff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 22px;
-}
-.hero__text {
-  max-width: 48ch;
-  color: #a4bcdf;
-  font-size: 1.08rem;
-  line-height: 1.72;
-}
-.hero__cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 30px;
-}
-.hero__art {
-  width: 100%;
-  max-width: 580px;
-  height: auto;
-  display: block;
-}
-@media (min-width: 860px) {
-  .hero__inner {
-    grid-template-columns: 1fr 1fr;
-    padding-block: 104px;
-  }
-}
-
 /* ── Home: Featured products slider ─────────────────────────── */
 .fslider {
   padding-block: 64px 28px;
@@ -2130,24 +2062,6 @@ textarea {
   font-size: 0.79rem;
   color: #527099;
   position: relative;
-}
-
-/* ── Hero Art Float Wrapper ──────────────────────────────────── */
-.hero__art-wrap {
-  width: 100%;
-  max-width: 580px;
-  margin-inline: auto;
-  animation: float 6s ease-in-out infinite;
-  /* Own compositor layer, so floating does not repaint the whole hero. */
-  will-change: transform;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero__art-wrap {
-    animation: none;
-  }
-}
-.hero__art-wrap .hero__art {
-  max-width: 100%;
 }
 
 /* ── Client / Industry Logos Strip ──────────────────────────── */
@@ -3573,11 +3487,6 @@ a.partner-card {
     font-size: 0.71rem;
   }
 
-  /* Hide hero art — too tall in single-column layout */
-  .hero__art-wrap {
-    display: none;
-  }
-
   /* Section padding */
   .section {
     padding-block: 36px;
@@ -3587,25 +3496,6 @@ a.partner-card {
   }
   .info-cta-band {
     padding-block: 36px;
-  }
-
-  /* Hero */
-  .hero__inner {
-    padding-block: 40px;
-    gap: 28px;
-  }
-  .hero h1 {
-    font-size: clamp(1.9rem, 7vw, 2.5rem);
-  }
-  .hero__text {
-    font-size: 1rem;
-  }
-  .hero__cta {
-    gap: 10px;
-  }
-  .hero__cta .btn--lg {
-    padding: 12px 22px;
-    font-size: 0.93rem;
   }
 
   /* Section heads stack */
@@ -3786,20 +3676,12 @@ a.partner-card {
     padding: 5px 7px;
     font-size: 0.68rem;
   }
-  /* Smaller hero text */
-  .hero h1 {
-    font-size: 1.75rem;
-  }
 }
 
 /* ── Tablet (640–859px) ──────────────────────────────────────── */
 @media (min-width: 640px) and (max-width: 859px) {
   .section {
     padding-block: 48px;
-  }
-  .hero__inner {
-    padding-block: 60px;
-    gap: 36px;
   }
   .band__inner {
     padding-block: 52px;

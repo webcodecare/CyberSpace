@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import styles from "./HeroBanner.module.css";
 
-const STATS = [
-  { to: 500, suf: "+", label: "Products" },
-  { to: 1200, suf: "+", label: "Happy Clients" },
-  { to: 10, suf: "+ Yrs", label: "Experience" },
-];
 
 const d = (v: string) => ({ "--d": v }) as React.CSSProperties;
 
-export default function HeroBanner({ lang }: { lang: string }) {
+export default function HeroBanner({ lang, t }: { lang: string; t: Record<string, string> }) {
+  const STATS = [
+    { to: 500, suf: "+", label: t.bnProducts },
+    { to: 1200, suf: "+", label: t.bnClients },
+    { to: 10, suf: t.bnYrs, label: t.bnExp },
+  ];
   const heroRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const visualRef = useRef<HTMLDivElement>(null);
@@ -168,7 +168,8 @@ export default function HeroBanner({ lang }: { lang: string }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t.bnYrs]);
 
   return (
     <section className={styles.hero} ref={heroRef}>
@@ -180,26 +181,25 @@ export default function HeroBanner({ lang }: { lang: string }) {
         <div>
           <span className={`${styles.eyebrow} ${styles.in}`}>
             <i />
-            Your Trusted IT Distribution Partner
+            {t.bnEyebrow}
           </span>
           <h1>
-            <span className={styles.w} style={d(".15s")}>Technology</span>{" "}
-            <span className={styles.w} style={d(".28s")}>for</span>{" "}
-            <span className={styles.w} style={d(".4s")}>a</span>
+            <span className={styles.w} style={d(".15s")}>{t.bnW1}</span>{" "}
+            <span className={styles.w} style={d(".28s")}>{t.bnW2}</span>{" "}
+            <span className={styles.w} style={d(".4s")}>{t.bnW3}</span>
             <br />
             <span className={styles.grad} style={d(".55s")}>
-              Smarter Tomorrow
+              {t.bnGrad}
               <span className={styles.uline} />
             </span>
           </h1>
           <p className={`${styles.lead} ${styles.in}`} style={d(".9s")}>
-            We deliver <b>reliable IT products, solutions and services</b> to help businesses grow and
-            stay secure.
+            {t.bnLeadPre} <b>{t.bnLeadBold}</b> {t.bnLeadPost}
           </p>
 
           <div className={`${styles.btns} ${styles.in}`} style={d("1.05s")}>
             <Link className={`${styles.btn} ${styles.primary}`} href={`/${lang}/shop`}>
-              Explore Products
+              {t.bnExplore}
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
@@ -210,7 +210,7 @@ export default function HeroBanner({ lang }: { lang: string }) {
                   <path d="M6 4l14 8-14 8z" />
                 </svg>
               </span>
-              Talk to Us
+              {t.bnTalk}
             </Link>
           </div>
 
@@ -273,21 +273,21 @@ export default function HeroBanner({ lang }: { lang: string }) {
             <div className={`${styles.card} ${styles.c1}`}>
               <div style={{ "--fd": "0s" } as React.CSSProperties}>
                 <span className={styles.ic}><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg></span>
-                <span><strong>Secure</strong><small>Enterprise protection</small></span>
+                <span><strong>{t.bnSecure}</strong><small>{t.bnSecureSub}</small></span>
               </div>
             </div>
 
             <div className={`${styles.card} ${styles.c2}`}>
               <div style={{ "--fd": "1s" } as React.CSSProperties}>
                 <span className={styles.bars}><i /><i /><i /><i /></span>
-                <span><strong>99.9% Uptime</strong><small>Reliable solutions</small></span>
+                <span><strong>{t.bnUptime}</strong><small>{t.bnUptimeSub}</small></span>
               </div>
             </div>
 
             <div className={`${styles.card} ${styles.c3}`}>
               <div style={{ "--fd": "2s" } as React.CSSProperties}>
                 <span className={styles.ic}><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.5 1.5 0 1 0 0-.01M17 19a1.5 1.5 0 1 0 0-.01" /></svg></span>
-                <span><strong>Fast Delivery</strong><small>Nationwide dispatch</small></span>
+                <span><strong>{t.bnDelivery}</strong><small>{t.bnDeliverySub}</small></span>
               </div>
             </div>
           </div>

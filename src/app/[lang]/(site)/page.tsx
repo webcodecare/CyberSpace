@@ -6,12 +6,11 @@ import { formatDay } from "@/lib/format";
 import { getDict, isLocale } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { CACHE_TAGS, serverGet } from "@/lib/server-api";
-import { FadeDown, FadeLeft, FadeRight, FadeUp, ZoomIn } from "@/components/Motion";
+import { FadeLeft, FadeRight, FadeUp } from "@/components/Motion";
 import PartnersCarousel from "@/components/PartnersCarousel";
 import HeroBanner from "@/components/HeroBanner/HeroBanner";
 import FeaturedProductsSlider from "@/components/FeaturedProductsSlider";
 import HomeIndustries from "@/components/industries/HomeIndustries";
-import heroSvg from "@/assets/animated-ai-hero.svg";
 import logo_akronex from "@/assets/Logo/akronex_logo_-removebg-preview.png";
 import logo_canon from "@/assets/Logo/Canon_logo-removebg-preview.png";
 import logo_dell from "@/assets/Logo/Dell_logo.png";
@@ -98,44 +97,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
   return (
     <>
-      <HeroBanner lang={lang} />
-
-      {/* OLD HERO (replaced by HeroBanner) ──
-
-      <section className="hero">
-        <div className="container hero__inner">
-          <div className="hero__copy">
-            <FadeDown>
-              <p className="eyebrow">{h.eyebrow}</p>
-            </FadeDown>
-            <FadeDown delay={0.06}>
-              <h1>{h.heroTitle}</h1>
-            </FadeDown>
-            <FadeUp delay={0.12}>
-              <p className="hero__text">{h.heroText}</p>
-            </FadeUp>
-            <FadeUp delay={0.2} className="hero__cta">
-              <Link href={`/${lang}/shop`} className="btn btn--primary btn--lg">
-                {h.exploreProducts}
-              </Link>
-            </FadeUp>
-          </div>
-
-          <FadeLeft delay={0.1}>
-            <div className="hero__art-wrap">
-              <Image
-                src={heroSvg}
-                alt="Animated AI Technology"
-                className="hero__art"
-                priority
-                unoptimized
-              />
-            </div>
-          </FadeLeft>
-        </div>
-      </section>
-
-      */}
+      <HeroBanner lang={lang} t={h} />
 
       {/* ── Featured Products (admin-selected) ── */}
       <FeaturedProductsSlider lang={L} />
