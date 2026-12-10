@@ -8,6 +8,7 @@ import { pageMeta } from "@/lib/seo";
 import { CACHE_TAGS, serverGet } from "@/lib/server-api";
 import { FadeDown, FadeLeft, FadeRight, FadeUp, ZoomIn } from "@/components/Motion";
 import PartnersCarousel from "@/components/PartnersCarousel";
+import HeroBanner from "@/components/HeroBanner/HeroBanner";
 import FeaturedProductsSlider from "@/components/FeaturedProductsSlider";
 import HomeIndustries from "@/components/industries/HomeIndustries";
 import heroSvg from "@/assets/animated-ai-hero.svg";
@@ -23,50 +24,6 @@ import logo_rubezh from "@/assets/Logo/Rubezh.png";
 import logo_sauter from "@/assets/Logo/sauter.png";
 import logo_schneider from "@/assets/Logo/Schneider_Electric-Logo.wine.png";
 import logo_yeastar from "@/assets/Logo/Yeastar.png";
-
-const TESTIMONIALS = [
-  {
-    quote: {
-      en: "Cyberspace delivered and installed our entire server room in under two weeks. The team was professional and the documentation was spotless.",
-      az: "Cyberspace bütün server otağımızı iki həftə ərzində çatdırdı və quraşdırdı. Komanda peşəkar idi, sənədlər mükəmməl idi.",
-      ru: "Cyberspace смонтировала весь наш серверный зал менее чем за две недели. Команда профессиональна, документация безупречна.",
-    },
-    name: "Anar Həsənov",
-    role: {
-      en: "IT Director, Kapital Bank",
-      az: "IT Direktoru, Kapital Bank",
-      ru: "IT-директор, Kapital Bank",
-    },
-    initials: "AH",
-    bg: "#1457d9",
-  },
-  {
-    quote: {
-      en: "Their FortiGate deployment replaced our aging firewall and cut security incidents by 80%. Excellent pre-sales advice and post-sales support.",
-      az: "Onların FortiGate yerləşdirilməsi köhnə firewall-umuzu əvəz etdi və təhlükəsizlik insidentlərini 80% azaltdı. Əla satış öncəsi məsləhət və satış sonrası dəstək.",
-      ru: "Их развёртывание FortiGate заменило наш устаревший межсетевой экран и сократило число инцидентов безопасности на 80%. Отличные пред- и постпродажные консультации.",
-    },
-    name: "Günay Əliyeva",
-    role: { en: "CTO, AzərGold", az: "CTO, AzərGold", ru: "CTO, AzərGold" },
-    initials: "GƏ",
-    bg: "#059669",
-  },
-  {
-    quote: {
-      en: "We've sourced all our HP and Lenovo workstations through Cyberspace for three years. Pricing is competitive and delivery is always on time.",
-      az: "Biz üç ildir bütün HP və Lenovo iş stansiyalarımızı Cyberspace vasitəsilə əldə edirik. Qiymətlər rəqabətlidir və çatdırılma həmişə vaxtındadır.",
-      ru: "Три года мы закупаем все рабочие станции HP и Lenovo через Cyberspace. Цены конкурентны, доставка всегда вовремя.",
-    },
-    name: "Rauf Məmmədov",
-    role: {
-      en: "Procurement Lead, SOCAR",
-      az: "Satınalma Rəhbəri, SOCAR",
-      ru: "Руководитель закупок, SOCAR",
-    },
-    initials: "RM",
-    bg: "#7c3aed",
-  },
-];
 
 const CLIENTS = [
   { name: "Akronex", src: logo_akronex },
@@ -141,7 +98,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
   return (
     <>
-      {/* ── Hero ── */}
+      <HeroBanner lang={lang} />
+
+      {/* OLD HERO (replaced by HeroBanner) ──
+
       <section className="hero">
         <div className="container hero__inner">
           <div className="hero__copy">
@@ -175,32 +135,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
+      */}
+
       {/* ── Featured Products (admin-selected) ── */}
       <FeaturedProductsSlider lang={L} />
-
-      {/* ── Client Logos ── */}
-      <FadeUp className="client-strip">
-        <div className="client-marquee" aria-label="Client list">
-          <div className="client-marquee__track">
-            {Array.from({ length: 12 }, () => CLIENTS).flat().map((c, i) => (
-              <span key={i} className="client-logo">
-                <Image src={c.src} alt={c.name} height={28} sizes="120px" />
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="client-marquee client-marquee--reverse" aria-hidden="true">
-          <div className="client-marquee__track">
-            {Array.from({ length: 12 }, () => [...CLIENTS].reverse())
-              .flat()
-              .map((c, i) => (
-                <span key={i} className="client-logo">
-                  <Image src={c.src} alt={c.name} height={28} sizes="120px" />
-                </span>
-              ))}
-          </div>
-        </div>
-      </FadeUp>
 
       {/* ── Industries We Serve ── */}
       <HomeIndustries lang={L} />
@@ -225,45 +163,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               ))}
             </dl>
           </FadeLeft>
-        </div>
-      </section>
-
-      {/* ── Testimonials ── */}
-      <section className="testimonials-section">
-        <div className="container">
-          <FadeUp className="cats-head">
-            <div>
-              <p className="eyebrow cats-eyebrow">
-                {{ en: "Client Stories", az: "Müştəri Hekayələri", ru: "Истории клиентов" }[L]}
-              </p>
-              <h2>
-                {
-                  {
-                    en: "What our clients say",
-                    az: "Müştərilərimiz nə deyir",
-                    ru: "Что говорят наши клиенты",
-                  }[L]
-                }
-              </h2>
-            </div>
-          </FadeUp>
-          <div className="testimonial-grid">
-            {TESTIMONIALS.map((tm, i) => (
-              <FadeUp key={i} delay={i * 0.08} className="testimonial-card">
-                <div className="testimonial-card__stars">★★★★★</div>
-                <p className="testimonial-card__quote">{tm.quote[L]}</p>
-                <div className="testimonial-card__author">
-                  <div className="testimonial-card__avatar" style={{ background: tm.bg }}>
-                    {tm.initials}
-                  </div>
-                  <div>
-                    <p className="testimonial-card__name">{tm.name}</p>
-                    <p className="testimonial-card__role">{tm.role[L]}</p>
-                  </div>
-                </div>
-              </FadeUp>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -340,6 +239,30 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </div>
         </section>
       )}
+
+      {/* ── Client Logos ── */}
+      <FadeUp className="client-strip">
+        <div className="client-marquee" aria-label="Client list">
+          <div className="client-marquee__track">
+            {Array.from({ length: 12 }, () => CLIENTS).flat().map((c, i) => (
+              <span key={i} className="client-logo">
+                <Image src={c.src} alt={c.name} height={28} sizes="120px" />
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="client-marquee client-marquee--reverse" aria-hidden="true">
+          <div className="client-marquee__track">
+            {Array.from({ length: 12 }, () => [...CLIENTS].reverse())
+              .flat()
+              .map((c, i) => (
+                <span key={i} className="client-logo">
+                  <Image src={c.src} alt={c.name} height={28} sizes="120px" />
+                </span>
+              ))}
+          </div>
+        </div>
+      </FadeUp>
     </>
   );
 }
