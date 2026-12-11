@@ -1,17 +1,7 @@
-import { SOLUTION_LANGS, type SolutionLang } from "@/redux/fetchers/solution/solutionApi";
-
-export const LANG_NAME: Record<SolutionLang, string> = {
-  EN: "English",
-  AZ: "Azerbaijani",
-  RU: "Russian",
-};
-
-export const errMsg = (e: unknown, fallback: string) => {
-  const d = (e as { data?: { message?: string; error?: { message: string; path: string }[] } })
-    ?.data;
-  const first = d?.error?.[0];
-  return first?.path ? `${first.path}: ${first.message}` : (d?.message ?? fallback);
-};
+export { LANG_NAME } from "@/components/dashboard/form/langs";
+export { errMsg } from "@/lib/apiError";
+export { Field, FormSection as Section } from "@/components/dashboard/form/Field";
+export { LangTabs } from "@/components/dashboard/form/LangTabs";
 
 /** Returns a new array with the item at `index` moved by `dir` (-1 up, +1 down). */
 export function move<T>(list: T[], index: number, dir: -1 | 1): T[] {
@@ -20,82 +10,6 @@ export function move<T>(list: T[], index: number, dir: -1 | 1): T[] {
   const next = [...list];
   [next[index], next[to]] = [next[to], next[index]];
   return next;
-}
-
-export function Field({
-  label,
-  id,
-  children,
-  mt,
-}: {
-  label: string;
-  id: string;
-  children: React.ReactNode;
-  mt?: boolean;
-}) {
-  return (
-    <div className="pf-field" style={mt ? { marginTop: 16 } : undefined}>
-      <label htmlFor={id} className="pf-label">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-export function Section({
-  n,
-  title,
-  hint,
-  children,
-}: {
-  n: number;
-  title: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="pm-section">
-      <header className="pm-section__head">
-        <span className="pm-section__n">{n}</span>
-        <div>
-          <h3>{title}</h3>
-          {hint && <p>{hint}</p>}
-        </div>
-      </header>
-      {children}
-    </section>
-  );
-}
-
-/** EN / AZ / RU tab bar. `filled` marks languages that already have content. */
-export function LangTabs({
-  active,
-  onChange,
-  filled,
-}: {
-  active: SolutionLang;
-  onChange: (l: SolutionLang) => void;
-  filled: (l: SolutionLang) => boolean;
-}) {
-  return (
-    <div className="pf-lang-tabs" role="tablist" style={{ marginBottom: 14 }}>
-      {SOLUTION_LANGS.map((l) => (
-        <button
-          key={l}
-          type="button"
-          role="tab"
-          aria-selected={active === l}
-          className={`pf-lang-tab${active === l ? " is-active" : ""}`}
-          onClick={() => onChange(l)}
-        >
-          {LANG_NAME[l]}
-          {l === "EN" ? " *" : ""}
-          {filled(l) && <span className="job-tab-dot" aria-label="has content" />}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 /** Up / down arrows used by every reorderable list. */

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Download, FileText, Mail, Phone, Briefcase } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import {
   useGetApplicationsQuery,
   useGetJobsQuery,
@@ -14,21 +14,11 @@ import {
 } from "@/redux/fetchers/job/jobApi";
 import Pagination from "@/components/dashboard/Pagination";
 import SkeletonTableRows from "@/components/dashboard/SkeletonTableRows";
+import PageHeader from "@/components/dashboard/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogBody,
-  DialogFooter,
-} from "@/components/ui/dialog";
-
-const cap = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
-const size = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(b / 1024)} KB`);
+import ApplicationDetailDialog, { cap } from "./ApplicationDetailDialog";
 
 export default function ApplicationsClient({ lang: _lang }: { lang: string }) {
   const params = useSearchParams();
@@ -77,14 +67,10 @@ export default function ApplicationsClient({ lang: _lang }: { lang: string }) {
 
   return (
     <div>
-      <div className="dash-page-header">
-        <div>
-          <h1 className="dash-page-title">Applications</h1>
-          <p className="dash-page-sub">
-            {isLoading ? "Loading…" : `${total} application${total === 1 ? "" : "s"} found`}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Applications"
+        subtitle={isLoading ? "Loading…" : `${total} application${total === 1 ? "" : "s"} found`}
+      />
 
       <div className="dash-toolbar">
         <input
@@ -204,55 +190,14 @@ export default function ApplicationsClient({ lang: _lang }: { lang: string }) {
       </div>
       <Pagination page={page} limit={limit} total={total} onPage={setPage} />
 
-      <Dialog open={!!selected} onOpenChange={(v) => !v && setSelected(null)}>
-        <DialogContent size="wide">
-          {selected && (
-            <>
-              <DialogHeader>
-                <DialogTitle>{selected.fullName}</DialogTitle>
-                <DialogDescription>
-                  Applied for {selected.job.title} on {new Date(selected.appliedAt).toLocaleString()}
-                </DialogDescription>
-              </DialogHeader>
-              <DialogBody>
-                <dl className="job-detail-grid">
-                  <div><dt><Mail size={13} /> Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
-                  <div><dt><Phone size={13} /> Phone</dt><dd>{selected.phone}</dd></div>
-                  <div><dt><Briefcase size={13} /> Job</dt><dd>{selected.job.title} · {selected.job.department}</dd></div>
-                  <div><dt><FileText size={13} /> CV</dt><dd>{selected.cvOriginalName} ({size(selected.cvSize)})</dd></div>
-                </dl>
-                <div className="pf-field" style={{ marginTop: 14 }}>
-                  <label className="pf-label" htmlFor="app-status">Status</label>
-                  <Select value={selected.status} disabled={saving} onValueChange={(v) => changeStatus(selected, v as ApplicationStatus)}>
-                    <SelectTrigger id="app-status"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {APPLICATION_STATUSES.map((st) => (
-                        <SelectItem key={st} value={st}>{cap(st)}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <h4 style={{ margin: "16px 0 6px", fontSize: ".85rem" }}>Message</h4>
-                <p style={{ whiteSpace: "pre-wrap", color: "var(--muted)", fontSize: ".9rem" }}>
-                  {selected.message || "No message provided."}
-                </p>
-              </DialogBody>
-              <DialogFooter>
-                {selected.emailStatus !== "SENT" && (
-                  <Button type="button" variant="outline" disabled={resending} onClick={() => retryEmail(selected)}>
-                    {resending ? "Sending…" : "Retry email"}
-                  </Button>
-                )}
-                <Button type="button" asChild>
-                  <a href={`/api/job-applications/${selected.id}/cv`}>
-                    <Download size={14} /> Download CV
-                  </a>
-                </Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <ApplicationDetailDialog
+        selected={selected}
+        saving={saving}
+        resending={resending}
+        onStatusChange={changeStatus}
+        onRetryEmail={retryEmail}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

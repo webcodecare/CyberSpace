@@ -27,9 +27,9 @@ import {
   DialogForm,
 } from "@/components/ui/dialog";
 import { Field, SLUG_RE, errMsg, slugify } from "./shared";
+import { LANG_NAME } from "@/components/dashboard/form/langs";
 
 const emptyNames = (): Record<ProjectLang, string> => ({ EN: "", AZ: "", RU: "" });
-const LANG_NAME: Record<ProjectLang, string> = { EN: "English", AZ: "Azerbaijani", RU: "Russian" };
 
 export default function CategoriesManager({ createRequest }: { createRequest: number }) {
   const { data: categories = [], isLoading, isError } = useGetProjectCategoriesQuery();

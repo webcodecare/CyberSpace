@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useGetUserInquiriesQuery, inquiryTargetName, type Inquiry } from "@/redux/fetchers/inquiry/inquiryApi";
+import { useGetUserInquiriesQuery, inquiryTargetName } from "@/redux/fetchers/inquiry/inquiryApi";
 import { useMeQuery } from "@/redux/fetchers/auth/authApi";
 import { formatDate } from "@/lib/format";
 import type { Dict, Locale } from "@/lib/i18n";
-
-function getProductName(inq: Pick<Inquiry, "product" | "bundle">, lang: string) {
-  return inquiryTargetName(inq, lang);
-}
+import { statusLabel } from "./inquiryStatus";
+import PageHeader from "./PageHeader";
 
 export default function SalesDashboardClient({ lang, t }: { lang: string; t: Dict }) {
   const { data: inquiries = [], isLoading } = useGetUserInquiriesQuery();
@@ -16,23 +14,17 @@ export default function SalesDashboardClient({ lang, t }: { lang: string; t: Dic
   const recent = inquiries.slice(0, 5);
   const base = `/${lang}/dashboard/sales`;
 
-  function statusLabel(s: string) {
-    if (s === "NEW") return t.dash.statusNew;
-    if (s === "IN_PROGRESS") return t.dash.statusInProgress;
-    return t.dash.statusDone;
-  }
-
   return (
     <div>
-      <div className="dash-page-header">
-        <div>
-          <h1 className="dash-page-title">
+      <PageHeader
+        title={
+          <>
             {t.dash.welcomeBack}
             {user?.name ? `, ${user.name}` : ""}
-          </h1>
-          <p className="dash-page-sub">{t.dash.userPanel}</p>
-        </div>
-      </div>
+          </>
+        }
+        subtitle={t.dash.userPanel}
+      />
 
       <div className="sales-quick-actions">
         <Link href={`${base}/inquiries`} className="quick-action-card">
@@ -115,13 +107,13 @@ export default function SalesDashboardClient({ lang, t }: { lang: string; t: Dic
               <tbody>
                 {recent.map((inq) => (
                   <tr key={inq.id}>
-                    <td>{getProductName(inq, lang)}</td>
+                    <td>{inquiryTargetName(inq, lang)}</td>
                     <td>{formatDate(inq.createdAt, lang as Locale)}</td>
                     <td>
                       <span
                         className={`status-badge status-badge--${inq.status.toLowerCase().replace("_", "-")}`}
                       >
-                        {statusLabel(inq.status)}
+                        {statusLabel(inq.status, t)}
                       </span>
                     </td>
                   </tr>
