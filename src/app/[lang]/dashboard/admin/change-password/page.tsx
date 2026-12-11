@@ -1,5 +1,6 @@
 import { getDict, isLocale } from "@/lib/i18n";
 import { notFound } from "next/navigation";
+import PageHeader from "@/components/dashboard/PageHeader";
 import ChangePasswordForm from "@/components/dashboard/ChangePasswordForm";
 
 export default async function AdminChangePasswordPage({
@@ -12,12 +13,7 @@ export default async function AdminChangePasswordPage({
   const t = getDict(lang);
   return (
     <div>
-      <div className="dash-page-header">
-        <div>
-          <h1 className="dash-page-title">{t.dash.changePassword}</h1>
-          <p className="dash-page-sub">Update your admin account password.</p>
-        </div>
-      </div>
+      <PageHeader title={t.dash.changePassword} subtitle="Update your admin account password." />
       <ChangePasswordForm t={t} />
     </div>
   );

@@ -33,6 +33,9 @@ import {
   DialogForm,
 } from "@/components/ui/dialog";
 import { Field, errMsg } from "./shared";
+import { FormSection as Section } from "@/components/dashboard/form/Field";
+import { LangTabs } from "@/components/dashboard/form/LangTabs";
+import { LANG_NAME } from "@/components/dashboard/form/langs";
 
 interface TrForm {
   title: string;
@@ -46,8 +49,6 @@ interface Form {
   images: string[];
   tr: Record<ProjectLang, TrForm>;
 }
-
-const LANG_NAME: Record<ProjectLang, string> = { EN: "English", AZ: "Azerbaijani", RU: "Russian" };
 
 const emptyTr = (): TrForm => ({ title: "", shortDescription: "", description: "" });
 
@@ -69,21 +70,6 @@ const fromProject = (p: Project): Form => {
   }
   return { categoryId: String(p.categoryId), coverImage: p.coverImage, images: p.images, tr };
 };
-
-function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <section className="pm-section">
-      <header className="pm-section__head">
-        <span className="pm-section__n">{n}</span>
-        <div>
-          <h3>{title}</h3>
-          {hint && <p>{hint}</p>}
-        </div>
-      </header>
-      {children}
-    </section>
-  );
-}
 
 /** Create / edit dialog. `project` null = create. */
 export default function ProjectFormDialog({
@@ -199,24 +185,11 @@ export default function ProjectFormDialog({
                   title="Content"
                   hint="English is required and is shown when a visitor's language has no translation."
                 >
-                  <div className="pf-lang-tabs" role="tablist" style={{ marginBottom: 14 }}>
-                    {PROJECT_LANGS.map((l) => (
-                      <button
-                        key={l}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeLang === l}
-                        className={`pf-lang-tab${activeLang === l ? " is-active" : ""}`}
-                        onClick={() => setActiveLang(l)}
-                      >
-                        {LANG_NAME[l]}
-                        {l === "EN" ? " *" : ""}
-                        {!!form.tr[l].title.trim() && (
-                          <span className="job-tab-dot" aria-label="has content" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
+                  <LangTabs
+                    active={activeLang}
+                    onChange={setActiveLang}
+                    filled={(l) => !!form.tr[l].title.trim()}
+                  />
 
                   {PROJECT_LANGS.map((l) => {
                     const f = form.tr[l];

@@ -1,5 +1,6 @@
 import { getDict, isLocale } from "@/lib/i18n";
 import { notFound } from "next/navigation";
+import PageHeader from "@/components/dashboard/PageHeader";
 import SettingsClient from "./SettingsClient";
 
 export default async function AdminSettingsPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -9,12 +10,10 @@ export default async function AdminSettingsPage({ params }: { params: Promise<{ 
 
   return (
     <div>
-      <div className="dash-page-header">
-        <div>
-          <h1 className="dash-page-title">{t.dash.settings}</h1>
-          <p className="dash-page-sub">Control what is visible on the public site and manage Developer API access.</p>
-        </div>
-      </div>
+      <PageHeader
+        title={t.dash.settings}
+        subtitle="Control what is visible on the public site and manage Developer API access."
+      />
       <SettingsClient t={t} />
     </div>
   );

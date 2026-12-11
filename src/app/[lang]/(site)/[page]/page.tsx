@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
-import { FadeDown, FadeLeft, FadeRight, FadeUp } from "@/components/Motion";
+import { FadeDown, FadeUp } from "@/components/Motion";
 import { ABOUT } from "@/lib/about-content";
 import { CACHE_TAGS, serverGet } from "@/lib/server-api";
 import { directionsUrl, isOfficeLocation, localizeOffice } from "@/lib/office";
