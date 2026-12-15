@@ -14475,3 +14475,25 @@ button.smodal__chip {
     order: 0;
   }
 }
+
+/* ── Contact form (EmailJS) ─────────────────────────────────── */
+.contact-form {
+  max-width: 760px;
+  margin: 40px auto 0;
+  padding: 32px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+.contact-form__title {
+  margin: 0 0 22px;
+  font-size: 1.35rem;
+  color: var(--navy);
+  text-align: center;
+}
+.contact-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  column-gap: 18px;
+}

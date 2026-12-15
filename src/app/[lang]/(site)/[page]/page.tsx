@@ -1,4 +1,5 @@
 import OfficeMap from "@/components/OfficeMap";
+import ContactForm from "@/components/ContactForm";
 import FaqAccordion from "@/components/FaqAccordion";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -286,6 +287,9 @@ export default async function InfoPage({
                 </FadeUp>
               ))}
             </div>
+            <FadeUp>
+              <ContactForm />
+            </FadeUp>
           </section>
 
           {office && officeText && (
