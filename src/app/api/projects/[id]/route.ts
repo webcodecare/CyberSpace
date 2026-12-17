@@ -1,9 +1,10 @@
+import { seg } from "@/lib/backend-request";
 import { NextRequest } from "next/server";
 import { proxy } from "@/lib/proxy";
 import { CACHE_TAGS, revalidateIfOk } from "@/lib/server-api";
 
 type Ctx = { params: Promise<{ id: string }> };
-const path = async ({ params }: Ctx) => `/projects/${encodeURIComponent((await params).id)}`;
+const path = async ({ params }: Ctx) => `/projects/${seg((await params).id)}`;
 
 export const GET = async (req: NextRequest, ctx: Ctx) =>
   proxy(req, await path(ctx), { auth: "none" });

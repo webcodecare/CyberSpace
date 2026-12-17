@@ -124,7 +124,7 @@ export function headerFields(method: Endpoint["method"]): Field[] {
       name: "Idempotency-Key",
       type: "string (1–128: A-Z a-z 0-9 _ . : -)",
       required: false,
-      description: "Makes a retry safe: the same key and body return the first response again for 24 h instead of creating a duplicate.",
+      description: "Makes a retry safe: the same key and body return the first response again for 24 h. On POST /products a retry also returns the same product if the first attempt is still running or its response was lost.",
       example: "erp-import-2026-11-26-0001",
     });
   }
@@ -163,6 +163,7 @@ const categoryExample = {
 const productExample = {
   id: PRODUCT_ID,
   sku: "LEN-LOQ-15-001",
+  isActive: true,
   brand: "Lenovo",
   category: "gaming-laptops",
   imageUrl: "https://cdn.example.com/loq-15.jpg",
@@ -199,7 +200,8 @@ const productNotFound = err(404, "NOT_FOUND", "No product with this id.", "Produ
 const badCategoryId = invalid("id is not a positive integer.", "", "Expected number, received nan");
 
 const productFields: Field[] = [
-  { name: "sku", type: "string (1–64)", required: true, description: "Unique stock-keeping unit. Letters, digits, space and . _ - / # +. Duplicates → 409.", example: "\"LEN-LOQ-15-001\"" },
+  { name: "sku", type: "string (≤64) | null", required: false, description: "Part number, shown to customers as “Part No”. Omit it or send null (or \"\") if the product has none: the field is then hidden on the website. Letters, digits, space and . _ - / # +. Non-null values are unique → 409.", example: "\"LEN-LOQ-15-001\"" },
+  { name: "isActive", type: "boolean", required: false, description: "Default true. false hides the product from the website and blocks new customer inquiries, without deleting anything.", example: "true" },
   { name: "category", type: "string (slug)", required: true, description: "Slug of an existing category at any nesting depth.", example: "\"gaming-laptops\"" },
   { name: "translations", type: "array (1–3)", required: true, description: "Per-language content. Must contain an EN entry; each lang at most once.", example: "[{ \"lang\": \"EN\", \"name\": \"Lenovo LOQ 15\" }]" },
   { name: "translations[].lang", type: "\"EN\" | \"AZ\" | \"RU\"", required: true, description: "Language code (upper case).", example: "\"EN\"" },
@@ -207,7 +209,7 @@ const productFields: Field[] = [
   { name: "translations[].description", type: "string (≤5000)", required: false, description: "Plain text. HTML tags are stripped. Omit it for no description (null is rejected).", example: "\"15.6\\\" gaming laptop, RTX 4050.\"" },
   { name: "brand", type: "string (1–100) | null", required: false, description: "Brand name. Brand filters match this value exactly.", example: "\"Lenovo\"" },
   { name: "imageUrl", type: "string (http/https URL, ≤500) | null", required: false, description: "One product image. Upload the file elsewhere and pass its public URL.", example: "\"https://cdn.example.com/loq-15.jpg\"" },
-  { name: "price", type: "number (≥0, max 2 decimals) | null", required: false, description: "Send a number. The API returns it as a decimal string, e.g. \"1299.9\".", example: "1299.9" },
+  { name: "price", type: "number (≥0, max 2 decimals) | null", required: false, description: "Send a number; null or omitted = no price, shown on the website as “Price on Request”. Do not send 0 for a missing price. The API returns it as a decimal string, e.g. \"1299.9\"; the website shows two decimals (,299.90).", example: "1299.9" },
   { name: "currency", type: "string (3 letters) | null", required: "when price is set", description: "ISO 4217 code such as USD, EUR or AZN. Upper-cased automatically.", example: "\"USD\"" },
   { name: "stock", type: "integer (0–1000000000) | null", required: false, description: "Units in stock.", example: "14" },
 ];
@@ -408,7 +410,7 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
     path: "/products",
     title: "List products",
     permission: "products:read",
-    summary: "Paginated product list, newest first. Prices and stock are always included. Filtering by a category includes all its sub-categories. Filters combine with AND. For several values use commas, not a repeated parameter.",
+    summary: "Paginated product list, newest first. Active and inactive products are both returned unless you filter by isActive. Prices and stock are always included. Filtering by a category includes all its sub-categories. Filters combine with AND. For several values use commas, not a repeated parameter.",
     queryParams: [
       { name: "category", type: "string (comma-separated slugs)", required: false, description: "Sub-categories at every depth are included.", example: "category=laptops,monitors" },
       { name: "categoryId", type: "string (comma-separated ids)", required: false, description: "Same as category, by id.", example: "categoryId=12,42" },
@@ -416,6 +418,7 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
       { name: "q", type: "string (≤100)", required: false, description: "Case-insensitive search in SKU, brand and product names. URL-encode it.", example: "q=loq%2015" },
       { name: "minPrice", type: "number ≥ 0", required: false, description: "Lowest price. Products without a price are excluded.", example: "minPrice=500" },
       { name: "maxPrice", type: "number ≥ 0", required: false, description: "Highest price. Products without a price are excluded.", example: "maxPrice=1500" },
+      { name: "isActive", type: "\"true\" | \"false\"", required: false, description: "Only active or only inactive products. Omit for both.", example: "isActive=false" },
       { name: "page", type: "integer 1–100000", required: false, description: "Default 1.", example: "page=2" },
       { name: "limit", type: "integer 1–100", required: false, description: "Default 20.", example: "limit=50" },
     ],
@@ -424,6 +427,7 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
       { label: "One category with its sub-categories", path: "/products?category=laptops" },
       { label: "Several brands", path: "/products?brand=Lenovo,Dell" },
       { label: "Search text", path: "/products?q=loq%2015" },
+      { label: "Deactivated products only", path: "/products?isActive=false", response: productList([{ ...productExample, isActive: false }]) },
       { label: "Price range", path: "/products?minPrice=500&maxPrice=1500" },
       {
         label: "Pagination",
@@ -478,13 +482,16 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
     path: "/products",
     title: "Create a product",
     permission: "products:create",
-    summary: "Creates a product. The category must already exist (create it first with POST /categories). Unknown fields are rejected, so id and syncedAt cannot be set.",
+    summary: "Creates a product and returns its id (a UUID): store that id and use it for every later update. The category must already exist (create it first with POST /categories). Unknown fields are rejected, so id and syncedAt cannot be set.",
     bodyFields: productFields,
     examples: [
       {
-        label: "Minimal (required fields only)",
+        label: "Minimal (required fields only): no part number, no price",
+        note: "Send an Idempotency-Key, especially for products without a SKU: it is what stops a retry from creating a second product.",
         path: "/products",
-        body: { sku: "LEN-LOQ-15-001", category: "gaming-laptops", translations: [{ lang: "EN", name: "Lenovo LOQ 15" }] },
+        idempotency: true,
+        body: { category: "gaming-laptops", translations: [{ lang: "EN", name: "Lenovo LOQ 15" }] },
+        response: ok("Product created", { ...productExample, sku: null, brand: null, imageUrl: null, price: null, currency: null, stock: null, translations: [productExample.translations[0]] }, 201),
       },
       {
         label: "With price and stock",
@@ -522,12 +529,14 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
     path: "/products/{id}",
     title: "Update a product",
     permission: "products:update",
-    summary: "Partial update (at least one field). Send null to clear brand, imageUrl, price, currency or stock. If translations is sent it replaces the whole set.",
+    summary: "Partial update by UUID (at least one field). Send null to clear sku, brand, imageUrl, price, currency or stock. If translations is sent it replaces the whole set. isActive changes only when you send it: a price or stock update never reactivates a product.",
     pathParams: [productIdParam],
     bodyFields: productPatchFields,
     examples: [
       { label: "Price and stock", path: `/products/${PRODUCT_ID}`, body: { price: 1199, currency: "USD", stock: 9 } },
       { label: "Stock only", path: `/products/${PRODUCT_ID}`, body: { stock: 0 } },
+      { label: "Deactivate (discontinued)", note: "Hidden from the website at once. History and customer inquiries are kept.", path: `/products/${PRODUCT_ID}`, body: { isActive: false }, response: ok("Product updated", { ...productExample, isActive: false }) },
+      { label: "Reactivate", path: `/products/${PRODUCT_ID}`, body: { isActive: true } },
       { label: "Clear optional values", path: `/products/${PRODUCT_ID}`, body: { brand: null, imageUrl: null, price: null, currency: null, stock: null } },
       {
         label: "Replace translations",
@@ -560,7 +569,7 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
     path: "/products/{id}",
     title: "Delete a product",
     permission: "products:delete",
-    summary: "Permanently deletes a product and its translations. Refused while customer inquiries reference it. No body.",
+    summary: "Permanently deletes a product and its translations. Refused while customer inquiries reference it. For a discontinued product use PATCH with { \"isActive\": false } instead. No body.",
     pathParams: [productIdParam],
     examples: [{ label: "By id", path: `/products/${PRODUCT_ID}` }],
     status: 200,

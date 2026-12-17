@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
 
@@ -18,8 +19,60 @@ function decodeJwtRole(token: string): "ADMIN" | "SALES" | null {
   }
 }
 
-export function middleware(request: NextRequest) {
+function decodeSegment(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * True only when the backend positively says the session is no longer valid (revoked by a password
+ * change, deactivated or deleted user). A backend outage does not sign anyone out.
+ */
+async function isRevoked(token: string) {
+  const backend = process.env.BACKEND_URL ?? "http://localhost:3001";
+  try {
+    const res = await fetch(`${backend}/user/profile`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.status === 401 || res.status === 403;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * True only when the backend positively says the product is not public (deleted or deactivated).
+ * Uncached, so a deactivation from 1C takes effect at once. A backend outage is not treated as a 404.
+ */
+async function isMissingProduct(id: string) {
+  const backend = process.env.BACKEND_URL ?? "http://localhost:3001";
+  try {
+    const res = await fetch(`${backend}/products/${seg(decodeSegment(id))}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.status === 404;
+  } catch {
+    return false;
+  }
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Done here because the page cannot set the status itself: StoreProvider's PersistGate
+  // renders nothing during SSR, so notFound() inside a page still responds with 200.
+  const product = pathname.match(/^\/(?:az|en|ru)\/shop\/([^/]+)\/?$/);
+  if (product) {
+    return (await isMissingProduct(product[1]))
+      ? NextResponse.rewrite(request.nextUrl, { status: 404 })
+      : NextResponse.next();
+  }
 
   // Redirect bare root to default locale
   if (pathname === "/") {
@@ -27,7 +80,11 @@ export function middleware(request: NextRequest) {
   }
 
   const token = request.cookies.get(COOKIE_NAME)?.value;
-  const role = token ? decodeJwtRole(token) : null;
+  let role = token ? decodeJwtRole(token) : null;
+  // The cookie is only decoded above. Ask the backend too, otherwise a revoked session would be
+  // treated as signed in here and the user could reach neither the dashboard nor the login form.
+  const revoked = !!token && !!role && (await isRevoked(token));
+  if (revoked) role = null;
 
   // Detect dashboard/login/register paths
   const isDashboard = /^\/[^/]+\/dashboard/.test(pathname);
@@ -39,7 +96,14 @@ export function middleware(request: NextRequest) {
 
   // Redirect unauthenticated users away from dashboard
   if (isDashboard && !role) {
-    return NextResponse.redirect(new URL(`/${lang}/login`, request.url));
+    const response = NextResponse.redirect(new URL(`/${lang}/login`, request.url));
+    if (revoked) response.cookies.delete(COOKIE_NAME);
+    return response;
+  }
+  if (revoked) {
+    const response = NextResponse.next();
+    response.cookies.delete(COOKIE_NAME);
+    return response;
   }
 
   // Redirect authenticated users from login/register to dashboard
@@ -77,5 +141,11 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/(az|en|ru)/dashboard/:path*", "/(az|en|ru)/login", "/(az|en|ru)/register"],
+  matcher: [
+    "/",
+    "/(az|en|ru)/dashboard/:path*",
+    "/(az|en|ru)/login",
+    "/(az|en|ru)/register",
+    "/(az|en|ru)/shop/:id",
+  ],
 };

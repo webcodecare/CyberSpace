@@ -196,12 +196,12 @@ export default function ProductFormDialog({
             </div>
             <div>
               <DialogTitle>
-                {editing ? `Edit — ${editing.name || editing.sku}` : "Add New Product"}
+                {editing ? `Edit — ${editing.name || editing.sku || "product"}` : "Add New Product"}
               </DialogTitle>
               <DialogDescription>
                 {editing
                   ? "Update product details, pricing and content."
-                  : "Fill in SKU, pricing, media, and multilingual content."}
+                  : "Fill in pricing, media, and multilingual content. The part number (SKU) is optional."}
               </DialogDescription>
             </div>
           </div>
@@ -227,13 +227,13 @@ export default function ProductFormDialog({
             {/* ── Section 1: Basic Information ── */}
             <SectionHead first icon={<Tag size={12} />} label="Basic Information" />
             <div className="pf-grid-2">
-              <PfField id="pr-sku" label="SKU" required>
+              <PfField id="pr-sku" label="SKU / Part No (optional)">
                 <input
                   id="pr-sku"
                   className="pf-input pf-input--mono"
                   value={form.sku}
                   onChange={(e) => setField("sku", e.target.value)}
-                  disabled={busy || !!editing}
+                  disabled={busy || !!editing?.sku}
                   maxLength={100}
                   placeholder="e.g. SRV-DELL-001"
                   autoComplete="off"

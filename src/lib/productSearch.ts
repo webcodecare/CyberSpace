@@ -47,7 +47,7 @@ export function searchProducts(
   const hits: SearchHit[] = [];
   for (const product of products) {
     const names = [product.name, ...Object.values(product.names ?? {})].map(fold);
-    const sku = fold(product.sku);
+    const sku = fold(product.sku ?? "");
     const brand = fold(product.brand ?? "");
     const rest = fold(
       [categoryLabel(product), ...Object.values(product.descriptions ?? {})].join(" "),

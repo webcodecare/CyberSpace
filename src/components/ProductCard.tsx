@@ -26,9 +26,13 @@ export function StockBadge({ stock }: { stock: number | null }) {
 }
 
 export function PriceText({ product }: { product: PublicProduct }) {
-  const { lang } = useLang();
-  if (product.price === null || product.currency === null) return null;
-  return <span className="price">{formatPrice(product.price, product.currency, lang)}</span>;
+  const { lang, t } = useLang();
+  const price = formatPrice(product.price, product.currency, lang);
+  return price ? (
+    <span className="price">{price}</span>
+  ) : (
+    <span className="price price--request">{t.product.priceOnRequest}</span>
+  );
 }
 
 export default function ProductCard({
@@ -60,9 +64,11 @@ export default function ProductCard({
             {displayName}
           </Link>
         </h3>
-        <p className="pcard__sku">
-          <span>{t.common.partNo}</span> {product.sku}
-        </p>
+        {product.sku && (
+          <p className="pcard__sku">
+            <span>{t.common.partNo}</span> {product.sku}
+          </p>
+        )}
         <div className="pcard__foot">
           <div className="pcard__meta">
             <PriceText product={product} />

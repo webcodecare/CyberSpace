@@ -73,7 +73,9 @@ export const BRANDS = [
 
 export type PublicProduct = {
   id: string;
-  sku: string;
+  /** Part number. Null when the product has none; never show `id` in its place. */
+  sku: string | null;
+  isActive: boolean;
   name: string;
   names: Record<string, string>;
   descriptions: Record<string, string>;

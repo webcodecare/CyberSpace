@@ -102,16 +102,14 @@ export default function ProductDetail({ slug }: { slug: string }) {
         <FadeLeft delay={0.06} className="detail__info">
           <span className="pill">{product.brand}</span>
           <h1 className="detail__title">{displayName}</h1>
-          <dl className="detail__ids">
-            <div>
-              <dt>{t.common.partNo}</dt>
-              <dd>{product.sku}</dd>
-            </div>
-            <div>
-              <dt>{t.product.sku}</dt>
-              <dd>{product.id}</dd>
-            </div>
-          </dl>
+          {product.sku && (
+            <dl className="detail__ids">
+              <div>
+                <dt>{t.common.partNo}</dt>
+                <dd>{product.sku}</dd>
+              </div>
+            </dl>
+          )}
           <div className="detail__row">
             <StockBadge stock={product.stock} />
             {product.stock !== null && product.stock > 0 && (
@@ -121,7 +119,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
             )}
           </div>
           <div className="detail__price">
-            {product.price !== null ? <PriceText product={product} /> : null}
+            <PriceText product={product} />
           </div>
           <button
             type="button"

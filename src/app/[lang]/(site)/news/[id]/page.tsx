@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -27,7 +28,7 @@ interface NewsItem {
 type Params = Promise<{ lang: string; id: string }>;
 
 const fetchBySlug = (slug: string) =>
-  serverGet<NewsItem | null>(`/news/slug/${encodeURIComponent(slug)}`, null, [CACHE_TAGS.news]);
+  serverGet<NewsItem | null>(`/news/slug/${seg(slug)}`, null, [CACHE_TAGS.news]);
 const fetchPublished = () =>
   serverGet<Pick<NewsItem, "id" | "slug" | "imageUrl" | "publishedAt" | "translations">[]>(
     "/news/published",

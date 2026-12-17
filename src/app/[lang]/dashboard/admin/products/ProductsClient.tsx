@@ -2,23 +2,28 @@
 
 import { useMemo, useState } from "react";
 import {
-  useGetProductsQuery,
+  useGetAdminProductsQuery,
   useGetFeaturedIdsQuery,
   useSetFeaturedMutation,
   useDeleteProductMutation,
+  useUpdateProductMutation,
 } from "@/redux/fetchers/product/productApi";
 import { useGetCategoriesQuery } from "@/redux/fetchers/category/categoryApi";
 import { buildTree } from "@/lib/categoryTree";
 import { useDeleteConfirm } from "@/lib/useDeleteConfirm";
 import PageHeader from "@/components/dashboard/PageHeader";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { apiMessage } from "@/lib/apiError";
 import type { PublicProduct } from "@/data/catalog";
 import type { Dict } from "@/lib/i18n";
 import ProductFormDialog from "./ProductFormDialog";
 import ProductsTable, { ProductsTableSkeleton } from "./ProductsTable";
 
 export default function ProductsClient({ t }: { t: Dict }) {
-  const { data: products = [], isLoading } = useGetProductsQuery();
+  const { data: products = [], isLoading } = useGetAdminProductsQuery();
+  const [updateProduct] = useUpdateProductMutation();
+  const [statusError, setStatusError] = useState("");
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
   const { data: categories = [] } = useGetCategoriesQuery();
   const featured = useGetFeaturedIdsQuery();
   const [setFeatured] = useSetFeaturedMutation();
@@ -57,6 +62,18 @@ export default function ProductsClient({ t }: { t: Dict }) {
     } catch (err) {
       const message = (err as { data?: { error?: string } }).data?.error;
       setFeaturedError(message ?? "Could not update the homepage selection.");
+    }
+  }
+
+  async function toggleActive(p: PublicProduct) {
+    setStatusError("");
+    setStatusBusyId(p.id);
+    try {
+      await updateProduct({ id: p.id, body: { isActive: !p.isActive } }).unwrap();
+    } catch (err) {
+      setStatusError(apiMessage(err) ?? "Could not update the product status.");
+    } finally {
+      setStatusBusyId(null);
     }
   }
 
@@ -103,6 +120,12 @@ export default function ProductsClient({ t }: { t: Dict }) {
         </p>
       )}
 
+      {statusError && (
+        <p className="err" role="alert">
+          {statusError}
+        </p>
+      )}
+
       {/* ── Table ── */}
       {isLoading ? (
         <ProductsTableSkeleton />
@@ -140,6 +163,8 @@ export default function ProductsClient({ t }: { t: Dict }) {
           deleting={deleting}
           t={t}
           onToggleFeatured={toggleFeatured}
+          statusBusyId={statusBusyId}
+          onToggleActive={toggleActive}
           onEdit={openForm}
           onDelete={del.prompt}
         />

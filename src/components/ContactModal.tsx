@@ -6,6 +6,8 @@ import { useAppDispatch, useAppSelector } from "@/redux/store";
 import { closeInquiry } from "@/redux/inquirySlice";
 import { useSubmitInquiryMutation } from "@/redux/fetchers/inquiry/inquiryApi";
 import { useGetProductsQuery } from "@/redux/fetchers/product/productApi";
+import { useGetSettingsQuery } from "@/redux/fetchers/settings/settingsApi";
+import { PriceText } from "./ProductCard";
 import ProductImage from "./ProductImage";
 import type { CategoryId } from "@/data/catalog";
 import { toast } from "@/lib/toast";
@@ -16,6 +18,7 @@ const PHONE_OK = (v: string) =>
 export default function ContactModal() {
   const { t } = useLang();
   const dispatch = useAppDispatch();
+  const { data: settings = { showPrices: true, showStock: true } } = useGetSettingsQuery();
   const productId = useAppSelector((s) => s.inquiry.modalProductId);
   const bundle = useAppSelector((s) => s.inquiry.modalBundle);
   const targetKey = productId ?? (bundle ? `bundle-${bundle.id}` : null);
@@ -139,12 +142,10 @@ export default function ContactModal() {
             </div>
             <div className="modal__product-info">
               <strong className="modal__product-name">{product!.name}</strong>
-              <span className="modal__product-sku">{product!.sku}</span>
-              {product!.price != null && (
-                <span className="modal__product-price">
-                  {product!.price} {product!.currency ?? ""}
-                </span>
-              )}
+              {product!.sku && <span className="modal__product-sku">{product!.sku}</span>}
+              <span className="modal__product-price">
+                <PriceText product={settings.showPrices ? product! : { ...product!, price: null }} />
+              </span>
             </div>
           </div>
         )}

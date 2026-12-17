@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthToken, BACKEND_URL } from "@/lib/server-auth";
 import { CACHE_TAGS, revalidateIfOk } from "@/lib/server-api";
@@ -5,7 +6,7 @@ import { CACHE_TAGS, revalidateIfOk } from "@/lib/server-api";
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
-    const res = await fetch(`${BACKEND_URL}/products/${encodeURIComponent(id)}`, {
+    const res = await fetch(`${BACKEND_URL}/products/${seg(id)}`, {
       cache: "no-store",
     });
     if (!res.ok) return NextResponse.json({ data: null }, { status: res.status });
@@ -20,7 +21,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const token = await getAuthToken();
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const body = await req.json();
-  const res = await fetch(`${BACKEND_URL}/products/${encodeURIComponent(id)}`, {
+  const res = await fetch(`${BACKEND_URL}/products/${seg(id)}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
@@ -33,7 +34,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const { id } = await params;
   const token = await getAuthToken();
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const res = await fetch(`${BACKEND_URL}/products/${encodeURIComponent(id)}`, {
+  const res = await fetch(`${BACKEND_URL}/products/${seg(id)}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });

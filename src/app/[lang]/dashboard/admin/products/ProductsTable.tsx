@@ -3,6 +3,8 @@
 import { Button } from "@/components/ui/button";
 import DashThumb from "@/components/dashboard/DashThumb";
 import { pathTo, type CategoryNode } from "@/lib/categoryTree";
+import { formatPrice } from "@/lib/format";
+import { Toggle } from "../solutions/shared";
 import type { PublicProduct } from "@/data/catalog";
 import type { Dict } from "@/lib/i18n";
 
@@ -20,6 +22,7 @@ export function ProductsTableSkeleton() {
             <th>Category</th>
             <th>Stock</th>
             <th>Price</th>
+            <th>Status</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -46,6 +49,9 @@ export function ProductsTableSkeleton() {
               </td>
               <td>
                 <span className="skel skel--sm" style={{ width: 60 }} />
+              </td>
+              <td>
+                <span className="skel skel--badge" />
               </td>
               <td>
                 <span className="skel skel--badge" />
@@ -78,6 +84,8 @@ export default function ProductsTable({
   deleting,
   t,
   onToggleFeatured,
+  statusBusyId,
+  onToggleActive,
   onEdit,
   onDelete,
 }: {
@@ -89,6 +97,9 @@ export default function ProductsTable({
   deleting: boolean;
   t: Dict;
   onToggleFeatured: (id: string, value: boolean) => void;
+  /** Product whose active/inactive change is in flight. */
+  statusBusyId: string | null;
+  onToggleActive: (p: PublicProduct) => void;
   onEdit: (p: PublicProduct) => void;
   onDelete: (id: string) => void;
 }) {
@@ -104,6 +115,7 @@ export default function ProductsTable({
             <th>{t.common.category}</th>
             <th>{t.product.stock}</th>
             <th>{t.product.price}</th>
+            <th>Status</th>
             <th>Homepage</th>
             <th>{t.dash.actions}</th>
           </tr>
@@ -123,7 +135,7 @@ export default function ProductsTable({
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
                   }}
-                  title={p.sku}
+                  title={p.sku ?? undefined}
                 >
                   {p.sku}
                 </code>
@@ -137,7 +149,18 @@ export default function ProductsTable({
               </td>
               <td>{p.stock ?? "—"}</td>
               <td style={{ whiteSpace: "nowrap" }}>
-                {p.price != null ? `${p.price} ${p.currency ?? ""}` : "—"}
+                {formatPrice(p.price, p.currency) ?? t.product.priceOnRequest}
+              </td>
+              <td>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <Toggle
+                    label={`${p.isActive ? "Deactivate" : "Activate"} ${p.name}`}
+                    checked={p.isActive}
+                    disabled={statusBusyId === p.id}
+                    onChange={() => onToggleActive(p)}
+                  />
+                  <span className="dash-pill">{p.isActive ? "Active" : "Inactive"}</span>
+                </div>
               </td>
               <td>
                 <input

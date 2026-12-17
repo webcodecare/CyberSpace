@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BACKEND_URL, COOKIE_NAME } from "@/lib/server-auth";
+import { BACKEND_URL } from "@/lib/server-auth";
+import { clientHeaders } from "@/lib/backend-request";
+import { setSessionCookie } from "@/lib/session-cookie";
 import { JwtDecode } from "@/lib/jwt_decode";
 
 export async function POST(req: NextRequest) {
@@ -7,7 +9,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const res = await fetch(`${BACKEND_URL}/auth/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...clientHeaders(req.headers) },
       body: JSON.stringify(body),
     });
     const data = await res.json();
@@ -17,13 +19,7 @@ export async function POST(req: NextRequest) {
     const { access_token } = data.data;
     const user = JwtDecode(access_token);
     const response = NextResponse.json({ success: true, data: user });
-    response.cookies.set(COOKIE_NAME, access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60,
-      path: "/",
-    });
+    setSessionCookie(response, access_token);
     return response;
   } catch {
     return NextResponse.json({ error: "Login failed" }, { status: 500 });

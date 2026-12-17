@@ -19,13 +19,14 @@ import {
   type RequestExample,
 } from "./apiDocs";
 
-type Section = "start" | "auth" | "categories" | "products" | "workflow" | "errors";
+type Section = "start" | "auth" | "categories" | "products" | "sync" | "workflow" | "errors";
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: "start", label: "Introduction" },
   { id: "auth", label: "Authentication" },
   { id: "categories", label: "Categories API" },
   { id: "products", label: "Products API" },
+  { id: "sync", label: "1C / ERP sync" },
   { id: "workflow", label: "Examples" },
   { id: "errors", label: "Errors & limits" },
 ];
@@ -201,7 +202,7 @@ export default function ApiDocsPanel() {
             <p>
               The Developer API lets your own systems (ERP, PIM, import scripts) read and manage the Cyberspace
               <strong> category tree</strong> and <strong>product catalogue</strong> over HTTPS and JSON. It uses the same business rules as this
-              admin panel: unique slugs and SKUs, valid parents, no circular categories, and products that always point at an existing category.
+              admin panel: unique slugs, unique part numbers (SKUs, when present), valid parents, no circular categories, and products that always point at an existing category.
             </p>
             <h4 className="dev-doc__h4">Base URL</h4>
             <div className="dev-secret">
@@ -272,8 +273,27 @@ export default function ApiDocsPanel() {
             <h3 className="dev-doc__h3">Authentication guide</h3>
             <p>
               API keys are created by an administrator in <strong>Settings → Developer API → API keys</strong>. An active key can be copied again
-              from that list. A key looks like <code>cs_live_&lt;43 characters&gt;</code> (<code>cs_test_…</code> on non-production servers).
+              from that list. A key looks like <code>cs_live_&lt;43 characters&gt;</code> in production and{" "}
+              <code>cs_test_&lt;43 characters&gt;</code> on staging or a developer machine. Both are sent the same way.
             </p>
+            <h4 className="dev-doc__h4">Test and production environments</h4>
+            <ul className="dev-list">
+              <li>
+                Generate a test key in the admin panel <em>of the staging site</em> and call the staging API
+                (<code>https://api-staging.cyberspace.az/api/v1</code>, once that host has been set up). Staging has its own database, so
+                test data never reaches the public website.
+              </li>
+              <li>
+                Server configuration: staging runs with <code>APP_ENV=staging</code>, <code>API_KEY_ENV=test</code> and{" "}
+                <code>STAGING_DATABASE=&lt;host&gt;/&lt;database&gt;</code>; production with <code>APP_ENV=production</code> and{" "}
+                <code>API_KEY_ENV=live</code>. The backend refuses to start on a contradictory combination. Full steps:{" "}
+                <code>cyberspace-backend/docs/STAGING.md</code>.
+              </li>
+              <li>
+                When <code>API_KEY_ENV</code> is set, a server accepts only keys with its own prefix; the other kind gets 401{" "}
+                <code>INVALID_API_KEY</code>.
+              </li>
+            </ul>
             <FieldTable caption="Options when generating a key" fields={KEY_OPTIONS} />
             <FieldTable caption="Request headers" fields={headerFields("POST")} />
             <p className="dev-hint">
@@ -352,13 +372,68 @@ export default function ApiDocsPanel() {
           <>
             <h3 className="dev-doc__h3">Products API</h3>
             <p>
-              A product has one SKU, one category (by slug, any depth), optional brand, image URL, price + currency and stock, and 1–3 language
-              translations (name and description). The data model has no variants, specification tables or multi-image galleries, so the API does not
+              A product is identified by its UUID (<code>id</code>). It has one category (by slug, any depth), an active/inactive status, an
+              optional part number (SKU), brand, image URL, price + currency and stock, and 1–3 language translations (name and description). The data model has no variants, specification tables or multi-image galleries, so the API does not
               expose them.
             </p>
             {ENDPOINTS.filter((e) => e.group === "products").map((e) => (
               <EndpointCard key={e.id} e={e} baseUrl={baseUrl} />
             ))}
+          </>
+        )}
+
+        {section === "sync" && (
+          <>
+            <h3 className="dev-doc__h3">Synchronising products from 1C</h3>
+            <h4 className="dev-doc__h4">The UUID is the integration key</h4>
+            <ol className="dev-list">
+              <li>
+                First export of a 1C item (no website id stored yet): <code>POST /products</code> with an <code>Idempotency-Key</code>.
+              </li>
+              <li>
+                Save <code>data.id</code> from the 201 response on the 1C item. Treat the export as finished only after it is saved.
+              </li>
+              <li>
+                Every later change, including price, stock and part number: <code>PATCH /products/{"{id}"}</code> with that id. Never match
+                products by name or SKU.
+              </li>
+              <li>
+                Item discontinued: <code>{`PATCH { "isActive": false }`}</code>. Item back on sale: <code>{`PATCH { "isActive": true }`}</code>.
+              </li>
+            </ol>
+            <h4 className="dev-doc__h4">Retries and idempotency</h4>
+            <ul className="dev-list">
+              <li>
+                Use one <code>Idempotency-Key</code> per 1C item and create attempt, for example <code>1c-create:&lt;1C object GUID&gt;</code>.
+                Store it, or derive it, so that a retry sends exactly the same value.
+              </li>
+              <li>
+                After a timeout, connection error or 5xx: repeat the request with the <strong>same key and the same body</strong>. You get the
+                same product id back, whether or not the first attempt got through.
+              </li>
+              <li>
+                Do not change the body between retries (a changed timestamp or stock value makes it a different request: 422{" "}
+                <code>IDEMPOTENCY_KEY_REUSED</code>). Freeze the body with the key; send newer values with PATCH afterwards.
+              </li>
+              <li>
+                A 4xx other than 429 means the request itself has to be fixed; retrying it unchanged will not help. On 429 wait for{" "}
+                <code>Retry-After</code>.
+              </li>
+              <li>
+                Without the header every POST creates a new product. PATCH is naturally safe to repeat and needs no key.
+              </li>
+            </ul>
+            <h4 className="dev-doc__h4">Missing values</h4>
+            <ul className="dev-list">
+              <li>
+                No part number in 1C: omit <code>sku</code> or send <code>null</code>. Do not invent a placeholder. “Part No” is hidden on the
+                website.
+              </li>
+              <li>
+                No retail price in 1C: omit <code>price</code> or send <code>null</code>. The website shows “Price on Request”. Do not send{" "}
+                <code>0</code>.
+              </li>
+            </ul>
           </>
         )}
 

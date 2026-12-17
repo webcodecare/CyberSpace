@@ -11,7 +11,8 @@ interface ApiProductTranslation {
 
 interface ApiProduct {
   id: string;
-  sku: string;
+  sku: string | null;
+  isActive?: boolean;
   brand: string | null;
   category: string;
   imageUrl: string | null;
@@ -30,10 +31,11 @@ function toPublicProduct(p: ApiProduct): PublicProduct {
     names[lang] = t.name;
     if (t.description) descriptions[lang] = t.description;
   }
-  const name = names["en"] ?? names["az"] ?? names["ru"] ?? Object.values(names)[0] ?? p.sku;
+  const name = names["en"] ?? names["az"] ?? names["ru"] ?? Object.values(names)[0] ?? "";
   return {
     id: p.id,
-    sku: p.sku,
+    sku: p.sku?.trim() || null,
+    isActive: p.isActive ?? true,
     name,
     names,
     descriptions,
@@ -90,7 +92,8 @@ interface ShopResponse {
 }
 
 export interface CreateProductInput {
-  sku: string;
+  sku?: string | null;
+  isActive?: boolean;
   brand?: string;
   category: string;
   imageUrl?: string | null;
@@ -106,6 +109,12 @@ export const productApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getProducts: builder.query<PublicProduct[], void>({
       query: () => "/products",
+      providesTags: [tagTypes.product],
+      transformResponse: (res: { data?: ApiProduct[] }) => (res.data ?? []).map(toPublicProduct),
+    }),
+    /** Dashboard only: includes inactive products. Public pages must use `getProducts`. */
+    getAdminProducts: builder.query<PublicProduct[], void>({
+      query: () => "/products/admin",
       providesTags: [tagTypes.product],
       transformResponse: (res: { data?: ApiProduct[] }) => (res.data ?? []).map(toPublicProduct),
     }),
@@ -188,6 +197,7 @@ export const { useSetFeaturedMutation } = featuredApi;
 
 export const {
   useGetProductsQuery,
+  useGetAdminProductsQuery,
   useGetShopProductsQuery,
   useGetFeaturedIdsQuery,
   useCreateProductMutation,

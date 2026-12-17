@@ -4,7 +4,8 @@ import { Check, Send } from "lucide-react";
 import { useAppDispatch } from "@/redux/store";
 import { openBundleInquiry } from "@/redux/inquirySlice";
 import type { Locale } from "@/lib/i18n";
-import { SOLUTION_LABELS, formatPrice } from "@/lib/solutions-text";
+import { formatPrice } from "@/lib/format";
+import { SOLUTION_LABELS } from "@/lib/solutions-text";
 import type { SolutionBundle } from "@/redux/fetchers/solution/solutionApi";
 import SolutionIcon from "./SolutionIcon";
 import { bundlePrice, bundleText, featureTitle, itemLine } from "./types";
@@ -25,7 +26,7 @@ export default function BundleCard({ bundle, lang }: { bundle: SolutionBundle; l
       .map((l) => ({
         text: l.title,
         note: l.description,
-        price: l.price !== null ? formatPrice(l.price, l.currency, lang) : null,
+        price: formatPrice(l.price, l.currency, lang) ?? L.priceOnRequest,
       })),
     ...bundle.features
       .map((f) => featureTitle(f, lang))

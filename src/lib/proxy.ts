@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthToken, BACKEND_URL } from "@/lib/server-auth";
+import { clientHeaders } from "@/lib/backend-request";
 
 /**
  * Forwards a request to the backend, attaching the auth cookie as a Bearer token.
@@ -14,12 +15,11 @@ export async function proxy(
   if (opts.auth === "required" && !token) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
-  const headers: Record<string, string> = {};
+  // Built from scratch: nothing the browser sent (forwarding headers in particular) is relayed as-is.
+  const headers: Record<string, string> = clientHeaders(req.headers);
   const ct = req.headers.get("content-type");
   if (ct) headers["Content-Type"] = ct;
   if (token) headers.Authorization = `Bearer ${token}`;
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) headers["X-Forwarded-For"] = fwd;
 
   const hasBody = !["GET", "HEAD"].includes(req.method);
   try {

@@ -40,7 +40,7 @@ export const SOLUTION_LABELS: Record<Locale, Labels> = {
     included: "What's included:",
     requestInquiry: "Request Inquiry",
     order: "Order / Add to Request",
-    priceOnRequest: "Price on request",
+    priceOnRequest: "Price on Request",
     empty: "No solutions are published yet.",
     loadFailed: "Solutions could not be loaded right now. Please try again shortly.",
     noBundles: "No bundles are available in this category yet.",
@@ -95,30 +95,4 @@ export const SOLUTION_LABELS: Record<Locale, Labels> = {
     toggleSection: "Показать или скрыть пакеты",
     billing: { ONE_TIME: "", MONTHLY: "/ мес", QUARTERLY: "/ кв.", YEARLY: "/ год" },
   },
-};
-
-const SYMBOL: Record<string, string> = {
-  AZN: "₼",
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  RUB: "₽",
-  TRY: "₺",
-};
-
-/** "14 800 ₼" style amount; the API serialises decimals as strings. */
-export const formatPrice = (
-  price: string | number | null | undefined,
-  currency: string | null | undefined,
-  lang: Locale,
-) => {
-  if (price === null || price === undefined || price === "") return null;
-  const n = Number(price);
-  if (!Number.isFinite(n)) return null;
-  const num = new Intl.NumberFormat(lang === "en" ? "en-US" : "ru-RU", {
-    minimumFractionDigits: n % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(n);
-  const cur = currency ? (SYMBOL[currency] ?? currency) : "";
-  return cur ? `${num} ${cur}` : num;
 };

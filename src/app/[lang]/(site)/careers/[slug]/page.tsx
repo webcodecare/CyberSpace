@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
@@ -8,7 +9,7 @@ import JobDetailView from "@/components/careers/JobDetailView";
 import { isClosed, pickTranslation, type PublicJob } from "@/components/careers/types";
 
 const fetchJob = (slug: string) =>
-  serverGet<PublicJob | null>(`/jobs/active/${encodeURIComponent(slug)}`, null, ["jobs"]);
+  serverGet<PublicJob | null>(`/jobs/active/${seg(slug)}`, null, ["jobs"]);
 
 export async function generateMetadata({
   params,

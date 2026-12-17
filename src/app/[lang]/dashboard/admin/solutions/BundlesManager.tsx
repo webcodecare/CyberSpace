@@ -18,6 +18,7 @@ import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { formatPrice } from "@/lib/format";
 import BundleFormDialog, { BILLING_LABEL } from "./BundleFormDialog";
 import { ReorderButtons, errMsg, move, pickName, Toggle } from "./shared";
 
@@ -25,12 +26,13 @@ const LIMIT = 100;
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-const priceLabel = (b: SolutionBundle) =>
-  b.price == null
-    ? "On request"
-    : `${Number(b.price).toLocaleString("en-US", { minimumFractionDigits: 2 })} ${b.currency}${
-        b.billingPeriod === "ONE_TIME" ? "" : ` / ${BILLING_LABEL[b.billingPeriod].toLowerCase()}`
-      }`;
+const priceLabel = (b: SolutionBundle) => {
+  const price = formatPrice(b.price, b.currency);
+  if (!price) return "Price on Request";
+  return b.billingPeriod === "ONE_TIME"
+    ? price
+    : `${price} / ${BILLING_LABEL[b.billingPeriod].toLowerCase()}`;
+};
 
 export default function BundlesManager({ createRequest }: { createRequest: number }) {
   const [search, setSearch] = useState("");
