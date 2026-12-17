@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { useGetProductsQuery } from "@/redux/fetchers/product/productApi";
+import { useGetAdminProductsQuery } from "@/redux/fetchers/product/productApi";
+import { formatPrice } from "@/lib/format";
 import { type BundleInput, type SolutionLang } from "@/redux/fetchers/solution/solutionApi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,16 +52,14 @@ export function buildItems(items: ItemForm[]): { error: string } | { items: Bund
 interface ProductOption {
   id: string;
   name: string;
-  sku: string;
+  sku: string | null;
+  isActive: boolean;
   brand: string;
   price: number | null;
   currency: string | null;
 }
 
-const money = (p: ProductOption) =>
-  p.price == null
-    ? null
-    : `${p.price.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${p.currency ?? ""}`.trim();
+const money = (p: ProductOption) => formatPrice(p.price, p.currency);
 
 /** Select over all existing products (name · SKU). */
 function ProductPicker({
@@ -85,7 +84,9 @@ function ProductPicker({
         <SelectContent>
           {products.map((p) => (
             <SelectItem key={p.id} value={p.id}>
-              {p.name} · {p.sku}
+              {p.name}
+              {p.sku ? ` · ${p.sku}` : ""}
+              {p.isActive ? "" : " (inactive)"}
             </SelectItem>
           ))}
         </SelectContent>
@@ -157,14 +158,16 @@ function ItemRow({
             <br />
             <small className="pm-muted">
               {product
-                ? `${product.sku}${product.brand ? ` · ${product.brand}` : ""}`
+                ? [product.sku, product.brand, !product.isActive && "Inactive (hidden on the website)"]
+                    .filter(Boolean)
+                    .join(" · ")
                 : item.productId}
             </small>
           </span>
           <span className="sbf-line__summary-price">
             <small className="pm-muted">Price from product</small>
             <br />
-            <strong>{product ? (money(product) ?? "No price set") : "—"}</strong>
+            <strong>{product ? (money(product) ?? "Price on Request") : "—"}</strong>
           </span>
         </div>
       )}
@@ -181,7 +184,7 @@ export function ItemsEditor({
   onChange: (items: ItemForm[]) => void;
   disabled?: boolean;
 }) {
-  const { data: products = [], isLoading } = useGetProductsQuery();
+  const { data: products = [], isLoading } = useGetAdminProductsQuery();
   const patch = (i: number, p: Partial<ItemForm>) =>
     onChange(items.map((it, idx) => (idx === i ? { ...it, ...p } : it)));
 

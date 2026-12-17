@@ -58,7 +58,7 @@ export interface BundleItem {
   translations: ItemTranslation[];
   product?: {
     id: string;
-    sku: string;
+    sku: string | null;
     brand: string | null;
     imageUrl: string | null;
     /** Decimal serialised as a string; used when the line has no own price. */

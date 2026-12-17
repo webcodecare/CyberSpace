@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -18,7 +19,7 @@ import { accentStyle, categoryText } from "@/components/solutions/types";
 /** Backend answers 404 for an unknown or disabled category, which serverGet turns into null. */
 const fetchCategory = (slug: string) =>
   serverGet<SolutionCategoryDetail | null>(
-    `/solutions/categories/${encodeURIComponent(slug)}`,
+    `/solutions/categories/${seg(slug)}`,
     null,
     [CACHE_TAGS.solutions],
   );

@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import { NextRequest } from "next/server";
 import { proxy } from "@/lib/proxy";
 import { CACHE_TAGS, revalidateIfOk } from "@/lib/server-api";
@@ -11,7 +12,7 @@ type Ctx = { params: Promise<{ path: string[] }> };
  * Successful writes drop the cached public Solutions pages, so admin changes show up immediately.
  */
 const forward = async (req: NextRequest, { params }: Ctx) => {
-  const path = (await params).path.map(encodeURIComponent).join("/");
+  const path = (await params).path.map(seg).join("/");
   const isAdmin = path.startsWith("admin/") || path === "admin";
   const res = await proxy(req, `/solutions/${path}`, { auth: isAdmin ? "required" : "none" });
   if (req.method !== "GET") revalidateIfOk(res, CACHE_TAGS.solutions);

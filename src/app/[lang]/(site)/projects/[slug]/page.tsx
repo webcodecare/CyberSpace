@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ import { projectDetailText } from "@/components/projects/types";
 
 /** Backend answers 404 for an unknown slug, which serverGet turns into null. */
 const fetchProject = (slug: string) =>
-  serverGet<Project | null>(`/projects/${encodeURIComponent(slug)}`, null, [
+  serverGet<Project | null>(`/projects/${seg(slug)}`, null, [
     CACHE_TAGS.projects,
   ]);
 

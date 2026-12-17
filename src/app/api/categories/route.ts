@@ -4,7 +4,12 @@ import { CACHE_TAGS, revalidateIfOk } from "@/lib/server-api";
 
 export async function GET(req: NextRequest) {
   try {
-    const res = await fetch(`${BACKEND_URL}/categories${req.nextUrl.search}`, { cache: "no-store" });
+    // With an admin session the backend also returns inactive categories (for the dashboard).
+    const token = await getAuthToken();
+    const res = await fetch(`${BACKEND_URL}/categories${req.nextUrl.search}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      cache: "no-store",
+    });
     if (!res.ok) return NextResponse.json({ data: [] }, { status: res.status });
     return NextResponse.json(await res.json());
   } catch {

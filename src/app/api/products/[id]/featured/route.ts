@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthToken, BACKEND_URL } from "@/lib/server-auth";
 
@@ -6,7 +7,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { id } = await params;
   try {
-    const res = await fetch(`${BACKEND_URL}/products/${encodeURIComponent(id)}/featured`, {
+    const res = await fetch(`${BACKEND_URL}/products/${seg(id)}/featured`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(await req.json()),

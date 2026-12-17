@@ -164,7 +164,7 @@ const en: Dict = {
     price: "Price",
     stock: "Stock",
     pcs: "pcs",
-    priceOnRequest: "Price on request",
+    priceOnRequest: "Price on Request",
     back: "Back to shop",
     notFound: "Product not found.",
     contactUs: "Contact us for full product details.",

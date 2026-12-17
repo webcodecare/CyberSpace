@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type Dict, type Locale } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { useGetInquiriesQuery, inquiryTargetName, type Inquiry } from "@/redux/fetchers/inquiry/inquiryApi";
-import { useGetProductsQuery } from "@/redux/fetchers/product/productApi";
+import { useGetAdminProductsQuery } from "@/redux/fetchers/product/productApi";
 import { useGetAllUsersQuery } from "@/redux/fetchers/user/userApi";
 import { useGetCategoriesQuery } from "@/redux/fetchers/category/categoryApi";
 import { useGetJobStatsQuery } from "@/redux/fetchers/job/jobApi";
@@ -50,7 +50,7 @@ export default function AdminDashboardClient({ lang, t, base }: Props) {
     data: productsData,
     isLoading: productsLoading,
     isError: productsError,
-  } = useGetProductsQuery();
+  } = useGetAdminProductsQuery();
   const { data: usersData, isLoading: usersLoading, isError: usersError } = useGetAllUsersQuery();
   const {
     data: categoriesData,

@@ -41,7 +41,7 @@ export const emptyForm = (firstCategory = ""): ProductFormState => ({
 
 export function productToForm(p: PublicProduct): ProductFormState {
   return {
-    sku: p.sku,
+    sku: p.sku ?? "",
     brand: p.brand ?? "",
     category: p.category,
     imageUrl: p.imageUrl ?? "",
@@ -56,7 +56,7 @@ export function productToForm(p: PublicProduct): ProductFormState {
 
 export function formToPayload(f: ProductFormState): CreateProductInput {
   return {
-    sku: f.sku.trim(),
+    sku: f.sku.trim() || null,
     brand: f.brand.trim() || undefined,
     category: f.category,
     imageUrl: f.imageUrl.trim() || null,
@@ -73,7 +73,6 @@ export function formToPayload(f: ProductFormState): CreateProductInput {
 
 /** Client-side checks run before saving; returns the first error or "". */
 export function validateProduct(f: ProductFormState): string {
-  if (!f.sku.trim()) return "SKU is required.";
   if (!f.category) return "Please select a category.";
   if (!f.EN.name.trim()) return "English name is required.";
   return "";

@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import { NextRequest } from "next/server";
 import { proxy } from "@/lib/proxy";
 import { CACHE_TAGS, revalidateIfOk } from "@/lib/server-api";
@@ -5,7 +6,7 @@ import { CACHE_TAGS, revalidateIfOk } from "@/lib/server-api";
 type Ctx = { params: Promise<{ id: string }> };
 
 const mutate = async (req: NextRequest, { params }: Ctx) => {
-  const res = await proxy(req, `/project-categories/${encodeURIComponent((await params).id)}`, {
+  const res = await proxy(req, `/project-categories/${seg((await params).id)}`, {
     auth: "required",
   });
   revalidateIfOk(res, CACHE_TAGS.projectCategories);

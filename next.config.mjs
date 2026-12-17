@@ -7,6 +7,11 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const nextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: path.join(__dirname),
+  // Staging must never be indexed. Read at build time: set APP_ENV=staging for the staging build.
+  async headers() {
+    if (process.env.APP_ENV !== "staging") return [];
+    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+  },
 };
 
 export default nextConfig;

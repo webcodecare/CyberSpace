@@ -212,9 +212,11 @@ export default function SearchModal({
                 </span>
               )}
               {cat && <span className="srow__tag">{cat}</span>}
-              <span className="srow__sku">
-                <Highlight text={p.sku} tokens={tokens} />
-              </span>
+              {p.sku && (
+                <span className="srow__sku">
+                  <Highlight text={p.sku} tokens={tokens} />
+                </span>
+              )}
             </span>
           </span>
           <span className="srow__side">

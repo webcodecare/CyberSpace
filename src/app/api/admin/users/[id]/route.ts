@@ -1,3 +1,4 @@
+import { seg } from "@/lib/backend-request";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthToken, BACKEND_URL } from "@/lib/server-auth";
 
@@ -8,8 +9,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json();
   const endpoint =
     body.role !== undefined
-      ? `${BACKEND_URL}/user/${id}/role`
-      : `${BACKEND_URL}/user/${id}/toggle-active`;
+      ? `${BACKEND_URL}/user/${seg(id)}/role`
+      : `${BACKEND_URL}/user/${seg(id)}/toggle-active`;
   const res = await fetch(endpoint, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -24,7 +25,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const token = await getAuthToken();
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { id } = await params;
-  const res = await fetch(`${BACKEND_URL}/user/${id}`, {
+  const res = await fetch(`${BACKEND_URL}/user/${seg(id)}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });
