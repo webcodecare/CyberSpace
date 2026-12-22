@@ -78,7 +78,7 @@ export default function ProductsClient({ t }: { t: Dict }) {
   }
 
   return (
-    <div>
+    <div className="products-page">
       <PageHeader
         title={t.dash.products}
         subtitle={
