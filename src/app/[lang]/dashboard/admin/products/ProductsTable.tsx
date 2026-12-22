@@ -126,7 +126,7 @@ export default function ProductsTable({
               <td>
                 <DashThumb src={p.imageUrl} alt={p.name} />
               </td>
-              <td style={{ maxWidth: 160 }}>
+              <td className="products-sku">
                 <code
                   className="dash-code"
                   style={{

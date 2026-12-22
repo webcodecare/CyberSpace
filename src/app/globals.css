@@ -4257,6 +4257,38 @@ a.partner-card {
   }
 }
 
+/* Products has a wide table, so the page uses the space beside the sidebar */
+.dash-content:has(> .products-page) {
+  max-width: 1600px;
+}
+.products-page .dash-table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.products-page .dash-name {
+  display: block;
+  min-width: 150px;
+}
+.products-page .products-sku {
+  max-width: 160px;
+}
+/* Laptop widths: tighter columns so the table fits without scrolling */
+@media (min-width: 860px) and (max-width: 1599px) {
+  .dash-content:has(> .products-page) {
+    padding-inline: 16px;
+  }
+  .products-page .dash-table th,
+  .products-page .dash-table td {
+    padding-inline: 8px;
+  }
+  .products-page .products-sku {
+    max-width: 120px;
+  }
+  .products-page .dash-name {
+    min-width: 110px;
+  }
+}
+
 /* Dashboard header — page title / user menu / logout */
 .dash-header {
   display: flex;
