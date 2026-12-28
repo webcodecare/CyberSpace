@@ -201,7 +201,7 @@ const badCategoryId = invalid("id is not a positive integer.", "", "Expected num
 
 const productFields: Field[] = [
   { name: "sku", type: "string (≤64) | null", required: false, description: "Part number, shown to customers as “Part No”. Omit it or send null (or \"\") if the product has none: the field is then hidden on the website. Letters, digits, space and . _ - / # +. Non-null values are unique → 409.", example: "\"LEN-LOQ-15-001\"" },
-  { name: "isActive", type: "boolean", required: false, description: "Default true. false hides the product from the website and blocks new customer inquiries, without deleting anything.", example: "true" },
+  { name: "isActive", type: "boolean", required: false, description: "Default true for new products. true: active and publicly visible. false: inactive and hidden from all public-facing areas (homepage, catalogue, search, related products, solution bundles, direct product URL), and new customer inquiries are refused. Nothing is deleted. Must be a JSON boolean: \"false\" in quotes is rejected.", example: "true" },
   { name: "category", type: "string (slug)", required: true, description: "Slug of an existing category at any nesting depth.", example: "\"gaming-laptops\"" },
   { name: "translations", type: "array (1–3)", required: true, description: "Per-language content. Must contain an EN entry; each lang at most once.", example: "[{ \"lang\": \"EN\", \"name\": \"Lenovo LOQ 15\" }]" },
   { name: "translations[].lang", type: "\"EN\" | \"AZ\" | \"RU\"", required: true, description: "Language code (upper case).", example: "\"EN\"" },
@@ -218,6 +218,7 @@ const productFields: Field[] = [
 const productPatchFields: Field[] = productFields.map((f) => {
   if (f.name === "translations[].lang" || f.name === "translations[].name") return { ...f, required: "when translations is sent" };
   if (f.name === "translations") return { ...f, required: false, description: "REPLACES all translations, so send every language you want to keep. Must contain EN." };
+  if (f.name === "isActive") return { ...f, description: `${f.description} If omitted, the current value is kept.`, example: "false" };
   if (f.name === "currency") return { ...f, required: false, description: "ISO 4217 code. Cannot be null while you are setting a price." };
   return { ...f, required: false };
 });
@@ -536,7 +537,7 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
       { label: "Price and stock", path: `/products/${PRODUCT_ID}`, body: { price: 1199, currency: "USD", stock: 9 } },
       { label: "Stock only", path: `/products/${PRODUCT_ID}`, body: { stock: 0 } },
       { label: "Deactivate (discontinued)", note: "Hidden from the website at once. History and customer inquiries are kept.", path: `/products/${PRODUCT_ID}`, body: { isActive: false }, response: ok("Product updated", { ...productExample, isActive: false }) },
-      { label: "Reactivate", path: `/products/${PRODUCT_ID}`, body: { isActive: true } },
+      { label: "Activate (back on sale)", note: "Publicly visible again at once, with all its data unchanged.", path: `/products/${PRODUCT_ID}`, body: { isActive: true }, response: ok("Product updated", productExample) },
       { label: "Clear optional values", path: `/products/${PRODUCT_ID}`, body: { brand: null, imageUrl: null, price: null, currency: null, stock: null } },
       {
         label: "Replace translations",

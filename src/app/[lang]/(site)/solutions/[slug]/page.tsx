@@ -16,12 +16,18 @@ import ShowcaseZigzag from "@/components/solutions/ShowcaseZigzag";
 import SolutionIcon from "@/components/solutions/SolutionIcon";
 import { accentStyle, categoryText } from "@/components/solutions/types";
 
-/** Backend answers 404 for an unknown or disabled category, which serverGet turns into null. */
+export const dynamic = "force-dynamic";
+
+/**
+ * Backend answers 404 for an unknown or disabled category, which serverGet turns into null.
+ * Uncached: bundles list products, and one that 1C deactivates must disappear at once.
+ */
 const fetchCategory = (slug: string) =>
   serverGet<SolutionCategoryDetail | null>(
     `/solutions/categories/${seg(slug)}`,
     null,
     [CACHE_TAGS.solutions],
+    0,
   );
 const fetchTabs = () =>
   serverGet<SolutionCategory[] | null>("/solutions/categories", null, [CACHE_TAGS.solutions]);

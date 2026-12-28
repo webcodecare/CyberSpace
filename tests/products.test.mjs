@@ -64,6 +64,14 @@ describe("price visibility", () => {
   });
 });
 
+describe("product status", () => {
+  it("solution pages list products, so they are never served from the cache", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const src = await readFile(new URL("../src/app/[lang]/(site)/solutions/[slug]/page.tsx", import.meta.url), "utf8");
+    assert.match(src, /\/solutions\/categories\/\$\{seg\(slug\)\}`,\s+null,\s+\[CACHE_TAGS\.solutions\],\s+0,/);
+  });
+});
+
 describe("product search with optional part numbers", () => {
   const make = (id, name, sku) => ({
     id, sku, name, names: { en: name }, descriptions: {}, brand: "Dell", category: "laptops",

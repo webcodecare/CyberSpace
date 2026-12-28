@@ -9,11 +9,18 @@ export const PUBLIC_REVALIDATE = 60;
  * Authenticated and admin data must go through RTK Query + `baseApi` instead.
  * Results are cached (ISR) and de-duplicated across generateMetadata + page render.
  * Returns `fallback` on any failure so pages never throw on backend downtime.
+ * Pass `revalidate: 0` for content that 1C changes directly in the backend: those writes never reach
+ * the admin routes that invalidate the cache tags.
  */
-export async function serverGet<T>(path: string, fallback: T, tags: string[] = []): Promise<T> {
+export async function serverGet<T>(
+  path: string,
+  fallback: T,
+  tags: string[] = [],
+  revalidate = PUBLIC_REVALIDATE,
+): Promise<T> {
   try {
     const res = await fetch(`${BACKEND_URL}${path}`, {
-      next: { revalidate: PUBLIC_REVALIDATE, tags },
+      next: { revalidate, tags },
     });
     if (!res.ok) return fallback;
     const json = await res.json();
