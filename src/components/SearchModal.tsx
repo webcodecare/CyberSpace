@@ -214,7 +214,7 @@ export default function SearchModal({
               {cat && <span className="srow__tag">{cat}</span>}
               {p.sku && (
                 <span className="srow__sku">
-                  <Highlight text={p.sku} tokens={tokens} />
+                  {t.common.partNo} <Highlight text={p.sku} tokens={tokens} />
                 </span>
               )}
             </span>

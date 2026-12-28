@@ -72,6 +72,17 @@ describe("product status", () => {
   });
 });
 
+describe("part number display", () => {
+  it("every customer-facing place labels the part number and hides it when missing", async () => {
+    const { readFile } = await import("node:fs/promises");
+    for (const file of ["ProductCard", "ProductDetail", "SearchModal", "ContactModal"]) {
+      const src = await readFile(new URL(`../src/components/${file}.tsx`, import.meta.url), "utf8");
+      assert.match(src, /\.sku && \([\s\S]{0,160}t\.common\.partNo/, file);
+      assert.doesNotMatch(src, /\.sku\s*(\?\?|\|\|)/, file);
+    }
+  });
+});
+
 describe("product search with optional part numbers", () => {
   const make = (id, name, sku) => ({
     id, sku, name, names: { en: name }, descriptions: {}, brand: "Dell", category: "laptops",

@@ -193,14 +193,14 @@ const productList = (data: unknown[], page = 1, limit = 20, total = data.length)
 });
 
 const categoryIdParam: Field = { name: "id", type: "integer ≥ 1", required: true, description: "Category id.", example: "42" };
-const productIdParam: Field = { name: "id", type: "string (UUID)", required: true, description: "Product id (the `id` field, not the SKU).", example: PRODUCT_ID };
+const productIdParam: Field = { name: "id", type: "string (UUID)", required: true, description: "Permanent website product id: the `id` returned by POST /products. It never changes, even when the SKU does. Not the SKU.", example: PRODUCT_ID };
 
 const categoryNotFound = err(404, "NOT_FOUND", "No category with this id.", "Category not found");
 const productNotFound = err(404, "NOT_FOUND", "No product with this id.", "Product not found");
 const badCategoryId = invalid("id is not a positive integer.", "", "Expected number, received nan");
 
 const productFields: Field[] = [
-  { name: "sku", type: "string (≤64) | null", required: false, description: "Part number, shown to customers as “Part No”. Omit it or send null (or \"\") if the product has none: the field is then hidden on the website. Letters, digits, space and . _ - / # +. Non-null values are unique → 409.", example: "\"LEN-LOQ-15-001\"" },
+  { name: "sku", type: "string (≤64) | null", required: false, description: "The customer's part number, shown on the website as “Part No”. Separate from the product id (UUID): never send the UUID here. Omit it or send null (or \"\") if the product has none: “Part No” is then hidden. It can be added or changed later with PATCH. Letters, digits, space and . _ - / # +. Non-null values are unique → 409.", example: "\"LEN-LOQ-15-001\"" },
   { name: "isActive", type: "boolean", required: false, description: "Default true for new products. true: active and publicly visible. false: inactive and hidden from all public-facing areas (homepage, catalogue, search, related products, solution bundles, direct product URL), and new customer inquiries are refused. Nothing is deleted. Must be a JSON boolean: \"false\" in quotes is rejected.", example: "true" },
   { name: "category", type: "string (slug)", required: true, description: "Slug of an existing category at any nesting depth.", example: "\"gaming-laptops\"" },
   { name: "translations", type: "array (1–3)", required: true, description: "Per-language content. Must contain an EN entry; each lang at most once.", example: "[{ \"lang\": \"EN\", \"name\": \"Lenovo LOQ 15\" }]" },
@@ -218,6 +218,7 @@ const productFields: Field[] = [
 const productPatchFields: Field[] = productFields.map((f) => {
   if (f.name === "translations[].lang" || f.name === "translations[].name") return { ...f, required: "when translations is sent" };
   if (f.name === "translations") return { ...f, required: false, description: "REPLACES all translations, so send every language you want to keep. Must contain EN." };
+  if (f.name === "sku") return { ...f, description: "The customer's part number, shown on the website as “Part No”. Send it to add or change the part number; the product id (UUID) stays the same. null (or \"\") removes it and hides “Part No”. If omitted, the current value is kept. Never send the UUID here. Letters, digits, space and . _ - / # +. Non-null values are unique → 409." };
   if (f.name === "isActive") return { ...f, description: `${f.description} If omitted, the current value is kept.`, example: "false" };
   if (f.name === "currency") return { ...f, required: false, description: "ISO 4217 code. Cannot be null while you are setting a price." };
   return { ...f, required: false };
@@ -466,7 +467,7 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
     path: "/products/sku/{sku}",
     title: "Get a product by SKU",
     permission: "products:read",
-    summary: "Exact SKU lookup. Useful before deciding whether to create or update during an ERP sync.",
+    summary: "Exact SKU lookup, for searching by hand. Products without a SKU cannot be found here and a SKU can change, so a sync must use the stored product id (UUID) instead.",
     pathParams: [{ name: "sku", type: "string (1–64)", required: true, description: "The product SKU, URL-encoded (space → %20, / → %2F, # → %23).", example: "LEN-LOQ-15-001" }],
     examples: [
       { label: "Simple SKU", path: "/products/sku/LEN-LOQ-15-001" },
@@ -483,7 +484,7 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
     path: "/products",
     title: "Create a product",
     permission: "products:create",
-    summary: "Creates a product and returns its id (a UUID): store that id and use it for every later update. The category must already exist (create it first with POST /categories). Unknown fields are rejected, so id and syncedAt cannot be set.",
+    summary: "Creates a product and returns its id (a UUID), the permanent website identifier: store that id in 1C and use it for every later update. sku is optional and can be added later with PATCH. The category must already exist (create it first with POST /categories). Unknown fields are rejected, so id and syncedAt cannot be set.",
     bodyFields: productFields,
     examples: [
       {
@@ -536,6 +537,7 @@ const RAW_ENDPOINTS: GroupedEndpoint[] = [
     examples: [
       { label: "Price and stock", path: `/products/${PRODUCT_ID}`, body: { price: 1199, currency: "USD", stock: 9 } },
       { label: "Stock only", path: `/products/${PRODUCT_ID}`, body: { stock: 0 } },
+      { label: "Add or change the part number (SKU)", note: "Works for a product created without a SKU. The id stays the same.", path: `/products/${PRODUCT_ID}`, body: { sku: "LEN-LOQ-15-001" }, response: ok("Product updated", productExample) },
       { label: "Deactivate (discontinued)", note: "Hidden from the website at once. History and customer inquiries are kept.", path: `/products/${PRODUCT_ID}`, body: { isActive: false }, response: ok("Product updated", { ...productExample, isActive: false }) },
       { label: "Activate (back on sale)", note: "Publicly visible again at once, with all its data unchanged.", path: `/products/${PRODUCT_ID}`, body: { isActive: true }, response: ok("Product updated", productExample) },
       { label: "Clear optional values", path: `/products/${PRODUCT_ID}`, body: { brand: null, imageUrl: null, price: null, currency: null, stock: null } },
@@ -601,7 +603,7 @@ export const WORKFLOW: WorkflowStep[] = [
     idempotency: true,
     body: { ...fullProductBody, category: "rtx-gaming-laptops" },
   },
-  { method: "GET", label: "Find it by SKU and note its id", note: "Needs products:read.", path: "/products/sku/LEN-LOQ-15-001" },
+  { method: "GET", label: "Read it back by the id from the create response", note: "Needs products:read. Store this id: every later update uses it.", path: `/products/${PRODUCT_ID}` },
   { method: "PATCH", label: "Update price and stock", note: "Needs products:update.", path: `/products/${PRODUCT_ID}`, body: { price: 1199, currency: "USD", stock: 9 } },
   { method: "DELETE", label: "Delete the product", note: "Needs products:delete.", path: `/products/${PRODUCT_ID}` },
   { method: "DELETE", label: "Delete the categories, deepest first", note: "Needs categories:delete. Repeat for the level-2 and then the root category.", path: "/categories/43" },
