@@ -103,7 +103,7 @@ const fromBundle = (b: SolutionBundle): Form => {
   return {
     sectionId: String(b.sectionId),
     icon: b.icon ?? "",
-    price: b.price ?? "",
+    price: b.price ? Number(b.price).toFixed(2) : "",
     currency: b.currency,
     billingPeriod: b.billingPeriod,
     sortOrder: String(b.sortOrder),

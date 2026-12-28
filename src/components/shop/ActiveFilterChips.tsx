@@ -2,7 +2,8 @@
 
 import { X } from "lucide-react";
 import { findNode, localizedName, type CategoryNode } from "@/lib/categoryTree";
-import type { Dict } from "@/lib/i18n";
+import { formatPrice } from "@/lib/format";
+import type { Dict, Locale } from "@/lib/i18n";
 
 /** Removable chips for every active filter, plus "clear all". */
 export default function ActiveFilterChips({
@@ -22,7 +23,7 @@ export default function ActiveFilterChips({
   t,
 }: {
   tree: CategoryNode[];
-  lang: string;
+  lang: Locale;
   categories: string[];
   brands: string[];
   min: number | null;
@@ -63,7 +64,8 @@ export default function ActiveFilterChips({
       ))}
       {(min !== null || max !== null) && (
         <button type="button" className="chip chip--brand" onClick={onClearPrice}>
-          {min ?? priceBounds?.min ?? 0} – {max ?? priceBounds?.max ?? "∞"}{" "}
+          {formatPrice(min ?? priceBounds?.min ?? 0, "USD", lang)} –{" "}
+          {formatPrice(max ?? priceBounds?.max, "USD", lang) ?? "∞"}{" "}
           <X size={13} aria-hidden="true" />
         </button>
       )}

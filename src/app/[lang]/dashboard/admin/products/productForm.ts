@@ -45,7 +45,7 @@ export function productToForm(p: PublicProduct): ProductFormState {
     brand: p.brand ?? "",
     category: p.category,
     imageUrl: p.imageUrl ?? "",
-    price: p.price != null ? String(p.price) : "",
+    price: p.price != null ? p.price.toFixed(2) : "",
     currency: p.currency ?? "USD",
     stock: p.stock != null ? String(p.stock) : "",
     EN: { name: p.names["en"] ?? "", description: p.descriptions["en"] ?? "" },
