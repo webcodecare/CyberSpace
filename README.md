@@ -39,7 +39,7 @@ Inquiries assigned to or submitted by the sales user, change password.
 
 ## How data flows
 
-- **Server components** (public pages) call the backend with `serverGet` (`src/lib/server-api.ts`): cached for 60 seconds and tagged (`news`, `partners`, `categories`, `products`).
+- **Server components** (public pages) call the backend with `serverGet` (`src/lib/server-api.ts`): cached for 60 seconds and tagged (`news`, `partners`, `categories`, `products`). Solution detail pages are not cached, because 1C can deactivate a listed product directly in the backend.
 - **Admin mutations** go through the Next.js API routes in `src/app/api/*`, which attach the auth cookie as a Bearer token, forward the request to the backend and, when it succeeds, revalidate the matching cache tag. A change saved in the dashboard therefore shows up on the public site immediately.
 - **Client components** (dashboard, search, forms) use RTK Query (`src/redux/fetchers/*`) against the same `/api/*` routes.
 
