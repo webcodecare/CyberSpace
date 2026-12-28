@@ -142,7 +142,11 @@ export default function ContactModal() {
             </div>
             <div className="modal__product-info">
               <strong className="modal__product-name">{product!.name}</strong>
-              {product!.sku && <span className="modal__product-sku">{product!.sku}</span>}
+              {product!.sku && (
+                <span className="modal__product-sku">
+                  {t.common.partNo} {product!.sku}
+                </span>
+              )}
               <span className="modal__product-price">
                 <PriceText product={settings.showPrices ? product! : { ...product!, price: null }} />
               </span>
