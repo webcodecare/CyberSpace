@@ -47,6 +47,7 @@ describe("formatPrice", () => {
       "app/[lang]/dashboard/admin/solutions/BundleListEditors.tsx",
       "app/[lang]/dashboard/admin/products/ProductsTable.tsx",
       "components/ProductCard.tsx",
+      "components/shop/ActiveFilterChips.tsx",
     ]) {
       const src = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
       assert.match(src, /import \{ formatPrice \} from "@\/lib\/format"/, file);
